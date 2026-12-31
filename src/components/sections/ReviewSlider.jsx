@@ -47,16 +47,16 @@ export default function ReviewSlider() {
       <div className="container mx-auto max-w-[1440px] px-6 md:px-8">
         {/* Section Heading - Matched with your styles */}
         <div className="flex flex-col items-center text-center mb-16 md:mb-20">
-          <div className="inline-flex items-center gap-2 bg-[#F0F7FF] px-4 py-2 rounded-full border border-[#7BA1C7]/20 mb-8">
-            <span className="text-[15px] font-semibold text-[#7BA1C7] uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 bg-[#E6F2EF] px-4 py-2 rounded-full border border-[#0F766E]/20 mb-8">
+            <span className="text-[15px] font-semibold text-[#0F766E] uppercase tracking-wider">
               Testimonials
             </span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-[56px] font-bold leading-[1.1] mb-8">
-            Loved by <span className="text-[#7BA1C7]">Doctors</span> and{" "}
-            <span className="text-[#7BA1C7]">Patients</span>.
+            Loved by <span className="text-[#0F766E]">Doctors</span> and{" "}
+            <span className="text-[#0F766E]">Patients</span>.
           </h2>
-          <p className="text-base md:text-[20px] text-[#666666] max-w-[800px]">
+          <p className="text-base md:text-[20px] text-[#4C635F] max-w-[800px]">
             See how DocSchedule is transforming healthcare management and
             simplifying bookings for everyone.
           </p>
@@ -94,7 +94,7 @@ export default function ReviewSlider() {
             {reviews.map((review) => (
               <SwiperSlide key={review.id}>
                 {/* Review Card Design - h-full ensures equal height */}
-                <div className="bg-[#F5F5F7] border border-[#E5E5E5] rounded-[30px] md:rounded-[40px] p-8 md:p-10 flex flex-col justify-between h-full group hover:border-[#7BA1C7]/30 transition-colors duration-300 text-left">
+                <div className="bg-[#F5F9F8] border border-[#DCE8E5] rounded-2xl md:rounded-2xl p-8 md:p-10 flex flex-col justify-between h-full group hover:border-[#0F766E]/30 transition-colors duration-300 text-left">
                   <div>
                     {/* Rating Stars */}
                     <div className="flex gap-1 text-yellow-500 mb-6 text-xl">
@@ -106,13 +106,13 @@ export default function ReviewSlider() {
                       {review.rating % 1 !== 0 && <span>★</span>}
                     </div>
                     {/* Comment */}
-                    <p className="text-[#666666] text-base md:text-[17px] leading-relaxed">
+                    <p className="text-[#4C635F] text-base md:text-[17px] leading-relaxed">
                       {review.comment}
                     </p>
                   </div>
 
                   {/* User Info */}
-                  <div className="flex items-center gap-4 mt-8 pt-6 border-t border-[#E5E5E5]">
+                  <div className="flex items-center gap-4 mt-8 pt-6 border-t border-[#DCE8E5]">
                     <Image
                       src={review.image}
                       alt={review.name}
@@ -124,7 +124,7 @@ export default function ReviewSlider() {
                       <h4 className="font-bold text-xl text-gray-900">
                         {review.name}
                       </h4>
-                      <p className="text-sm md:text-[15px] text-[#7BA1C7] font-medium">
+                      <p className="text-sm md:text-[15px] text-[#0F766E] font-medium">
                         {review.role}
                       </p>
                     </div>

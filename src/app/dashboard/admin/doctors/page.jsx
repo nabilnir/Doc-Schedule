@@ -23,20 +23,20 @@ export default function DoctorsManagement() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">Doctors</h1>
-        <p className="text-slate-500 mt-1">Registered doctor profiles on the platform.</p>
+        <h1 className="text-3xl font-bold text-foreground">Doctors</h1>
+        <p className="text-muted-foreground mt-1">Registered doctor profiles on the platform.</p>
       </div>
       {error && <p className="text-red-500">{error}</p>}
       <div className="space-y-3">
         {doctors.map((doctor) => (
-          <Card key={doctor._id} className="rounded-[24px] border-slate-100">
+          <Card key={doctor._id} className="rounded-2xl border-border">
             <CardContent className="p-5">
-              <p className="font-bold text-slate-900">{doctor.name}</p>
-              <p className="text-sm text-slate-500">{doctor.specialty} · {doctor.hospital} · Fee ৳ {doctor.fee}</p>
+              <p className="font-bold text-foreground">{doctor.name}</p>
+              <p className="text-sm text-muted-foreground">{doctor.specialty} · {doctor.hospital} · Fee ৳ {doctor.fee}</p>
             </CardContent>
           </Card>
         ))}
-        {doctors.length === 0 && !error && <p className="text-slate-500">No doctor profiles yet.</p>}
+        {doctors.length === 0 && !error && <p className="text-muted-foreground">No doctor profiles yet.</p>}
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
+import { Search } from "lucide-react";
 
 const specialties = [
   "Cardiologist",
@@ -23,23 +24,17 @@ export default function DoctorFilter() {
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "all");
 
-  // Real-time search and filter logic
   useEffect(() => {
     const params = new URLSearchParams();
 
     if (search) {
       params.set("search", search);
-    } else {
-      params.delete("search");
     }
 
     if (category && category !== "all") {
       params.set("category", category);
-    } else {
-      params.delete("category");
     }
 
-    // debounce effect manually or just push
     const delayDebounceFn = setTimeout(() => {
       const next = params.toString();
       const current = searchParams.toString();
@@ -52,24 +47,52 @@ export default function DoctorFilter() {
   }, [search, category, router, searchParams]);
 
   return (
-    <div className="flex flex-col md:flex-row gap-4 mb-8">
-      {/* Search Input */}
-      <div className="flex-1">
-        <input
-          type="text"
-          placeholder="Search doctor name..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="border px-4 py-2 rounded w-full focus:ring-2 focus:ring-blue-500 outline-none"
-        />
+    <div className="mb-8 space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setCategory("all")}
+          className={`inline-flex min-h-11 items-center rounded-lg border px-3 text-sm font-medium transition-all duration-200 ${
+            category === "all"
+              ? "border-primary bg-primary text-white"
+              : "border-border bg-card text-foreground hover:bg-secondary"
+          }`}
+        >
+          All specialties
+        </button>
+        {specialties.map((item) => (
+          <button
+            key={item}
+            type="button"
+            onClick={() => setCategory(item)}
+            className={`inline-flex min-h-11 items-center rounded-lg border px-3 text-sm font-medium transition-all duration-200 ${
+              category === item
+                ? "border-primary bg-primary text-white"
+                : "border-border bg-card text-foreground hover:bg-secondary"
+            }`}
+          >
+            {item}
+          </button>
+        ))}
       </div>
 
-      {/* Specialty Category Select */}
-      <div className="md:w-64">
+      <div className="flex flex-col gap-3 md:flex-row">
+        <label className="relative flex-1">
+          <span className="sr-only">Search doctor name</span>
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Search doctor name..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="h-12 w-full rounded-lg border border-input bg-card pl-11 pr-4 text-sm outline-none transition-[border-color,box-shadow] duration-200 focus:border-primary focus:ring-[3px] focus:ring-primary/20"
+          />
+        </label>
+
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="border px-4 py-2 rounded w-full cursor-pointer focus:ring-2 focus:ring-blue-500 outline-none"
+          className="h-12 rounded-lg border border-input bg-card px-4 text-sm outline-none transition-[border-color,box-shadow] duration-200 focus:border-primary focus:ring-[3px] focus:ring-primary/20 md:w-64"
         >
           <option value="all">All Specialties</option>
           {specialties.map((item) => (
@@ -79,14 +102,6 @@ export default function DoctorFilter() {
           ))}
         </select>
       </div>
-
-      {/* Button ekhon optional, karon real-time e kaj korbe */}
-      <button
-        disabled
-        className="hidden md:block bg-gray-100 text-gray-400 px-6 py-2 rounded cursor-not-allowed"
-      >
-        Filtering...
-      </button>
     </div>
   );
 }

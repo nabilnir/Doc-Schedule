@@ -10,22 +10,45 @@ import ReportsSection from "@/components/sections/ReportsSection";
 import EmailRemindersSection from "@/components/sections/EmailRemindersSection";
 import ReviewSlider from "@/components/sections/ReviewSlider";
 import ClinicMarquee from "@/components/sections/ClinicMarquee";
+import Reveal from "@/components/Reveal";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-background">
       <Hero />
-      <DashboardShowcase />
-      <SmartSlotBento />
-      <PublicBookingSection />
-      <CalendarSection />
-      <GoogleSyncSection />
-      <PaymentGatewaySection />
-      <IntakeFormsSection />
-      <ReportsSection />
-      <EmailRemindersSection />
-      <ReviewSlider />
-      <ClinicMarquee />
+      <Reveal>
+        <PublicBookingSection />
+      </Reveal>
+      <Reveal>
+        <DashboardShowcase />
+      </Reveal>
+      <Reveal>
+        <SmartSlotBento />
+      </Reveal>
+      <Reveal>
+        <CalendarSection />
+      </Reveal>
+      <Reveal>
+        <GoogleSyncSection />
+      </Reveal>
+      <Reveal>
+        <PaymentGatewaySection />
+      </Reveal>
+      <Reveal>
+        <IntakeFormsSection />
+      </Reveal>
+      <Reveal>
+        <ReportsSection />
+      </Reveal>
+      <Reveal>
+        <EmailRemindersSection />
+      </Reveal>
+      <Reveal>
+        <ReviewSlider />
+      </Reveal>
+      <Reveal>
+        <ClinicMarquee />
+      </Reveal>
     </main>
   );
 }

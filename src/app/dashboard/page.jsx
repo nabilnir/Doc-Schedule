@@ -3,11 +3,13 @@ import React, { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import {
-  BarChart3, Users, CalendarCheck2, Clock,
-  TrendingUp, PlusCircle, ArrowRight, Activity
+  Users, CalendarCheck2, Clock,
+  PlusCircle, ArrowRight, Activity
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { PageSkeleton } from "@/components/Skeleton";
+import Link from "next/link";
 
 export default function DashboardPage() {
   const { data: session, status } = useSession();
@@ -39,11 +41,7 @@ export default function DashboardPage() {
     }
   };
 
-  if (loading) return (
-    <div className="h-[60vh] flex items-center justify-center">
-      <div className="w-10 h-10 border-4 border-[#7BA1C7] border-t-transparent rounded-full animate-spin" />
-    </div>
-  );
+  if (loading) return <PageSkeleton />;
   const role = (session?.user?.role || "patient").toLowerCase();
 
   if (role === "doctor" && !hasProfile) {
@@ -54,16 +52,16 @@ export default function DashboardPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">
             Welcome back, {session?.user?.name?.split(" ")[0]}!
           </h1>
-          <p className="text-slate-500 mt-1 capitalize">{role} Dashboard Overview</p>
+          <p className="text-muted-foreground mt-1 capitalize">{role} Dashboard Overview</p>
         </div>
         <Button
-          className="bg-black hover:bg-slate-800 text-white rounded-2xl h-12 px-6 font-bold shadow-lg shadow-slate-200 transition-all hover:scale-[1.02]"
+          className="bg-primary hover:bg-primary-hover text-white rounded-2xl h-12 px-6 font-bold shadow-lg shadow-slate-200 transition-all hover:scale-[1.02]"
           onClick={() => router.push(role === "admin" ? "/dashboard/admin/patients" : role === "doctor" ? "/dashboard/doctor/schedule" : "/all-doctors")}
         >
-          <PlusCircle className="w-5 h-5 mr-2 text-[#7BA1C7]" />
+          <PlusCircle className="w-5 h-5 mr-2 text-white" />
           {role === "admin" ? "View Patients" : role === "doctor" ? "Add Slot" : "Book Appointment"}
         </Button>
       </div>
@@ -81,21 +79,21 @@ function DoctorOnboardingPrompt() {
   const router = useRouter();
   return (
     <div className="min-h-[70vh] flex items-center justify-center p-4">
-      <Card className="max-w-xl w-full border-none shadow-2xl shadow-slate-100 rounded-[32px] overflow-hidden bg-white">
-        <div className="h-2 bg-[#7BA1C7] w-full" />
+      <Card className="max-w-xl w-full border-none shadow-2xl shadow-slate-100 rounded-2xl overflow-hidden bg-white">
+        <div className="h-2 bg-[#0F766E] w-full" />
         <CardHeader className="pt-10 px-10 pb-0 text-center">
           <div className="w-20 h-20 bg-blue-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
-            <Activity className="w-10 h-10 text-[#7BA1C7]" />
+            <Activity className="w-10 h-10 text-[#0F766E]" />
           </div>
-          <CardTitle className="text-3xl font-extrabold text-slate-800">Complete Your Profile</CardTitle>
-          <p className="text-slate-500 mt-4 text-lg leading-relaxed">
+          <CardTitle className="text-3xl font-extrabold text-foreground">Complete Your Profile</CardTitle>
+          <p className="text-muted-foreground mt-4 text-lg leading-relaxed">
             Welcome to the medical team! To start consulting and managing appointments, we need a few details about your expertise and schedule.
           </p>
         </CardHeader>
         <CardContent className="p-10 text-center">
           <Button
             onClick={() => router.push("/dashboard/doctor/onboarding")}
-            className="w-full h-14 bg-slate-900 hover:bg-black text-white rounded-2xl text-lg font-bold shadow-xl transition-all hover:scale-[1.02] flex items-center justify-center gap-2"
+            className="w-full h-14 bg-primary hover:bg-primary-hover text-white rounded-2xl text-lg font-bold shadow-xl transition-all hover:scale-[1.02] flex items-center justify-center gap-2"
           >
             Start Onboarding
             <ArrowRight className="w-5 h-5" />
@@ -150,9 +148,9 @@ function AdminView() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-pulse">
         {[1, 2, 3, 4].map(i => (
-          <div key={i} className="h-[120px] bg-white rounded-[24px] border border-slate-100 shadow-sm" />
+          <div key={i} className="h-[120px] bg-white rounded-2xl border border-border shadow-sm" />
         ))}
-        <div className="md:col-span-2 lg:col-span-4 h-64 bg-white rounded-[32px] border border-slate-100 shadow-sm" />
+        <div className="md:col-span-2 lg:col-span-4 h-64 bg-white rounded-2xl border border-border shadow-sm" />
       </div>
     );
   }
@@ -169,10 +167,10 @@ function AdminView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* ROW 1 LEFT: REVENUE CHART */}
-        <div className="lg:col-span-2 bg-white rounded-[32px] p-6 shadow-sm border border-slate-100 shadow-xl shadow-slate-100/50 relative overflow-hidden flex flex-col">
+        <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-border shadow-xl shadow-slate-100/50 relative overflow-hidden flex flex-col">
           <div className="flex justify-between items-center z-10 relative mb-8">
-            <h3 className="font-bold text-lg text-slate-800">Total Revenue</h3>
-            <div className="px-3 py-1 bg-slate-50 text-slate-600 rounded-full text-xs font-semibold flex items-center gap-2 border border-slate-100 cursor-pointer hover:bg-slate-100">
+            <h3 className="font-bold text-lg text-foreground">Total Revenue</h3>
+            <div className="px-3 py-1 bg-muted text-slate-600 rounded-full text-xs font-semibold flex items-center gap-2 border border-border cursor-pointer hover:bg-slate-100">
               This Year <span className="text-[10px]">▼</span>
             </div>
           </div>
@@ -185,7 +183,7 @@ function AdminView() {
 
             {/* Grid Lines Mock */}
             <div className="absolute left-10 right-0 top-0 bottom-8 flex flex-col justify-between z-0">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map(i => <div key={i} className="w-full h-px bg-slate-50"></div>)}
+              {[1, 2, 3, 4, 5, 6, 7, 8].map(i => <div key={i} className="w-full h-px bg-muted"></div>)}
             </div>
 
             {/* Chart Graphic Area */}
@@ -222,19 +220,19 @@ function AdminView() {
         </div>
 
         {/* ROW 1 RIGHT: ACTIVITY MANAGER */}
-        <div className="bg-white rounded-[32px] p-6 shadow-sm border border-slate-100 shadow-xl shadow-slate-100/50 relative overflow-hidden flex flex-col">
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-border shadow-xl shadow-slate-100/50 relative overflow-hidden flex flex-col">
           <div className="flex justify-between items-center mb-6">
-            <h3 className="font-bold text-md text-slate-800">Activity manager</h3>
-            <div className="px-3 py-1 bg-slate-50 text-slate-600 rounded-full text-xs font-semibold flex items-center gap-1 border border-slate-100 cursor-pointer">
+            <h3 className="font-bold text-md text-foreground">Activity manager</h3>
+            <div className="px-3 py-1 bg-muted text-slate-600 rounded-full text-xs font-semibold flex items-center gap-1 border border-border cursor-pointer">
               Today <span className="text-[10px]">▼</span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 mb-4 flex-1">
-            <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex flex-col justify-between">
-              <p className="text-xs font-bold text-slate-800">Doctors</p>
+            <div className="bg-muted border border-border rounded-2xl p-4 flex flex-col justify-between">
+              <p className="text-xs font-bold text-foreground">Doctors</p>
               <div className="bg-white rounded-xl shadow-sm p-3 mt-4 flex flex-col items-center justify-center relative overflow-hidden border border-slate-50">
-                <p className="text-3xl font-extrabold text-slate-900">{stats.totalDoctors}</p>
+                <p className="text-3xl font-extrabold text-foreground">{stats.totalDoctors}</p>
                 <p className="text-[9px] text-slate-400 font-medium">Available doctors</p>
 
                 {/* Tiny avatar stack */}
@@ -246,21 +244,21 @@ function AdminView() {
               </div>
             </div>
 
-            <div className="border border-slate-100 rounded-2xl p-4 flex flex-col bg-white overflow-hidden shadow-sm">
-              <p className="text-xs font-bold text-slate-800 mb-2">Patient</p>
-              <p className="text-3xl font-extrabold text-slate-900">{stats.totalPatients}</p>
-              <p className="text-[9px] text-[#3CA9DB] font-semibold bg-blue-50 px-2 py-0.5 rounded-full inline-block w-max mt-1 mb-4">Updated just now</p>
+            <div className="border border-border rounded-2xl p-4 flex flex-col bg-white overflow-hidden shadow-sm">
+              <p className="text-xs font-bold text-foreground mb-2">Patient</p>
+              <p className="text-3xl font-extrabold text-foreground">{stats.totalPatients}</p>
+              <p className="text-[9px] text-[#0F766E] font-semibold bg-blue-50 px-2 py-0.5 rounded-full inline-block w-max mt-1 mb-4">Updated just now</p>
 
               <div className="space-y-2 mt-auto text-[10px] font-semibold">
-                <div className="flex justify-between items-center"><span className="text-slate-500">Checked In</span><span className="text-blue-500">520</span></div>
-                <div className="flex justify-between items-center"><span className="text-slate-500">Pending</span><span className="text-teal-400">215</span></div>
-                <div className="flex justify-between items-center"><span className="text-slate-500">Canceled</span><span className="text-red-400">45</span></div>
+                <div className="flex justify-between items-center"><span className="text-muted-foreground">Checked In</span><span className="text-blue-500">520</span></div>
+                <div className="flex justify-between items-center"><span className="text-muted-foreground">Pending</span><span className="text-teal-400">215</span></div>
+                <div className="flex justify-between items-center"><span className="text-muted-foreground">Canceled</span><span className="text-red-400">45</span></div>
               </div>
             </div>
           </div>
 
           {/* Gender Donut Chart Area */}
-          <div className="bg-slate-50 rounded-2xl border border-slate-100 p-4 flex items-center justify-center relative min-h-[140px] overflow-hidden">
+          <div className="bg-muted rounded-2xl border border-border p-4 flex items-center justify-center relative min-h-[140px] overflow-hidden">
             <span className="absolute top-3 left-4 text-xs font-bold">Gender</span>
             {/* Pure CSS Donut Chart logic representation */}
             <div className="relative w-24 h-24 rounded-full border-[12px] border-blue-50 flex items-center justify-center mt-2">
@@ -273,20 +271,20 @@ function AdminView() {
 
             {/* Labels */}
             <div className="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col gap-3 text-[9px] font-bold">
-              <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div><span className="text-slate-500">Female: 54.4%</span></div>
-              <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded-full bg-teal-400"></div><span className="text-slate-500">Male: 41.6%</span></div>
-              <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded-full bg-red-400"></div><span className="text-slate-500">Other: 4%</span></div>
+              <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div><span className="text-muted-foreground">Female: 54.4%</span></div>
+              <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded-full bg-teal-400"></div><span className="text-muted-foreground">Male: 41.6%</span></div>
+              <div className="flex items-center gap-1"><div className="w-1.5 h-1.5 rounded-full bg-red-400"></div><span className="text-muted-foreground">Other: 4%</span></div>
             </div>
           </div>
         </div>
 
         {/* ROW 2 LEFT: APPOINTMENTS TABLE */}
-        <div className="lg:col-span-2 bg-white rounded-[32px] p-6 shadow-sm border border-slate-100 shadow-xl shadow-slate-100/50">
-          <h3 className="font-bold text-lg text-slate-800 mb-6">Appointments</h3>
+        <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-border shadow-xl shadow-slate-100/50">
+          <h3 className="font-bold text-lg text-foreground mb-6">Appointments</h3>
           <div className="w-full overflow-x-auto text-sm">
             <table className="w-full text-left min-w-[700px] border-collapse">
               <thead>
-                <tr className="border-b border-slate-100 text-slate-400 font-semibold text-xs">
+                <tr className="border-b border-border text-slate-400 font-semibold text-xs">
                   <th className="pb-3 px-2 font-medium">Doctor</th>
                   <th className="pb-3 px-2 font-medium">Time & Date</th>
                   <th className="pb-3 px-2 font-medium">Patient</th>
@@ -301,16 +299,16 @@ function AdminView() {
                     <td className="py-6 px-2 text-slate-400" colSpan={6}>No appointments yet.</td>
                   </tr>
                 ) : appointments.slice(0, 8).map((app) => (
-                  <tr key={app._id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                  <tr key={app._id} className="border-b border-slate-50 hover:bg-muted/50 transition-colors">
                     <td className="py-4 px-2">
-                      <p className="font-bold text-slate-800">{app.doctorName}</p>
+                      <p className="font-bold text-foreground">{app.doctorName}</p>
                     </td>
                     <td className="py-4 px-2">
-                      <p className="font-bold text-slate-800">{app.timeSlot}</p>
+                      <p className="font-bold text-foreground">{app.timeSlot}</p>
                       <p className="text-[10px] text-slate-400">{app.appointmentDate ? new Date(app.appointmentDate).toLocaleDateString() : ""}</p>
                     </td>
                     <td className="py-4 px-2">
-                      <p className="font-bold text-slate-800 text-xs">{app.patientName}</p>
+                      <p className="font-bold text-foreground text-xs">{app.patientName}</p>
                       <p className="text-[10px] text-slate-400">Age {app.patientAge || "n/a"}</p>
                     </td>
                     <td className="py-4 px-2 font-medium text-slate-600 text-xs">Consultation</td>
@@ -331,21 +329,21 @@ function AdminView() {
         </div>
 
         {/* ROW 2 RIGHT: PATIENT REVIEWS */}
-        <div className="bg-white rounded-[32px] p-6 shadow-sm border border-slate-100 shadow-xl shadow-slate-100/50 flex flex-col">
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-border shadow-xl shadow-slate-100/50 flex flex-col">
           <div className="flex justify-between items-center mb-6">
-            <h3 className="font-bold text-md text-slate-800">Patient Reviews</h3>
+            <h3 className="font-bold text-md text-foreground">Patient Reviews</h3>
             <div className="text-xs font-bold text-blue-500 cursor-pointer hover:underline">View All</div>
           </div>
 
           <div className="space-y-6 flex-1 overflow-y-auto pr-2 custom-scrollbar">
             {mockReviews.map((rev, i) => (
-              <div key={i} className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+              <div key={i} className="bg-muted/50 p-4 rounded-2xl border border-border">
                 <div className="flex justify-between items-start mb-3">
                   <div className="flex items-center gap-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={rev.img} className="w-8 h-8 rounded-full object-cover" alt="" />
                     <div>
-                      <p className="text-xs font-bold text-slate-800">{rev.name}</p>
+                      <p className="text-xs font-bold text-foreground">{rev.name}</p>
                       <p className="text-[9px] text-slate-400">{rev.date}</p>
                     </div>
                   </div>
@@ -367,33 +365,50 @@ function AdminView() {
 
 function DoctorView() {
   const [appointments, setAppointments] = useState([]);
+  const [loadingAppointments, setLoadingAppointments] = useState(true);
 
   useEffect(() => {
     fetch("/api/appointments")
       .then((res) => res.json())
       .then((data) => setAppointments(data.appointments || []))
-      .catch(() => setAppointments([]));
+      .catch(() => setAppointments([]))
+      .finally(() => setLoadingAppointments(false));
   }, []);
 
   const today = new Date().toDateString();
-  const todaysCount = appointments.filter((item) => item.appointmentDate && new Date(item.appointmentDate).toDateString() === today && item.status !== "cancelled").length;
-  const completedCount = appointments.filter((item) => item.status === "completed").length;
+  const todays = appointments.filter((item) => item.appointmentDate && new Date(item.appointmentDate).toDateString() === today && item.status !== "cancelled");
+  const pendingCount = appointments.filter((item) => item.status === "pending").length;
+  const collected = appointments.filter((item) => item.paymentStatus === "paid").reduce((sum, item) => sum + (item.fee || 0), 0);
+
+  if (loadingAppointments) return <PageSkeleton />;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <StatCard title="Today's Appointments" value={String(todaysCount)} icon={CalendarCheck2} color="blue" />
-      <StatCard title="Completed Consultations" value={String(completedCount)} icon={Users} color="emerald" />
-      <StatCard title="Total Bookings" value={String(appointments.length)} icon={Activity} color="amber" />
-      <div className="md:col-span-3 bg-white rounded-[32px] border border-slate-100 p-6 shadow-sm">
-        <h3 className="font-bold text-slate-800 mb-4">Upcoming appointments</h3>
-        {appointments.length === 0 ? (
-          <p className="text-slate-400">No appointments booked yet.</p>
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <StatCard title="Today's visits" value={String(todays.length)} icon={CalendarCheck2} color="blue" />
+        <StatCard title="Pending requests" value={String(pendingCount)} icon={Clock} color="amber" />
+        <StatCard title="Collected payments" value={`৳ ${collected}`} icon={Activity} color="emerald" />
+      </div>
+      <div className="rounded-2xl border border-border bg-card p-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h3 className="font-heading text-xl font-semibold">Today&apos;s timeline</h3>
+          <Link href="/dashboard/doctor/schedule" className="text-sm font-semibold text-primary hover:underline">
+            Edit availability
+          </Link>
+        </div>
+        {todays.length === 0 ? (
+          <p className="text-muted-foreground">No visits scheduled for today.</p>
         ) : (
           <div className="space-y-3">
-            {appointments.slice(0, 5).map((item) => (
-              <div key={item._id} className="flex justify-between text-sm border-b border-slate-50 pb-2">
-                <span className="font-semibold text-slate-800">{item.patientName}</span>
-                <span className="text-slate-500">{item.timeSlot} · {item.status}</span>
+            {todays.map((item) => (
+              <div key={item._id} className="flex flex-col justify-between gap-2 border-b border-border py-3 last:border-0 sm:flex-row sm:items-center">
+                <div>
+                  <p className="font-semibold tabular">{item.timeSlot}</p>
+                  <p className="text-sm text-muted-foreground">{item.patientName}</p>
+                </div>
+                <span className="w-fit rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold capitalize text-primary">
+                  {item.status} · {item.paymentStatus || "unpaid"}
+                </span>
               </div>
             ))}
           </div>
@@ -404,43 +419,98 @@ function DoctorView() {
 }
 
 function PatientView() {
-  const [nextAppointment, setNextAppointment] = useState(null);
+  const [appointments, setAppointments] = useState([]);
+  const [tab, setTab] = useState("upcoming");
+  const [loadingAppointments, setLoadingAppointments] = useState(true);
 
   useEffect(() => {
     fetch("/api/appointments")
       .then((res) => res.json())
-      .then((data) => {
-        const upcoming = (data.appointments || []).find((item) => item.status !== "cancelled" && item.status !== "completed");
-        setNextAppointment(upcoming || null);
-      })
-      .catch(() => setNextAppointment(null));
+      .then((data) => setAppointments(data.appointments || []))
+      .catch(() => setAppointments([]))
+      .finally(() => setLoadingAppointments(false));
   }, []);
 
+  const upcoming = appointments.filter((item) => item.status !== "cancelled" && item.status !== "completed");
+  const past = appointments.filter((item) => item.status === "cancelled" || item.status === "completed");
+  const nextAppointment = upcoming[0] || null;
+  const visible = tab === "upcoming" ? upcoming : past;
+
+  if (loadingAppointments) return <PageSkeleton rows={2} />;
+
+  if (!nextAppointment && appointments.length === 0) {
+    return (
+      <div className="rounded-2xl border border-border bg-card p-10 text-center">
+        <h2 className="mb-2 font-heading text-2xl font-semibold">No visits booked yet</h2>
+        <p className="mb-6 text-muted-foreground">Find a doctor and reserve a time that works for you.</p>
+        <Link href="/all-doctors">
+          <Button>Find a doctor</Button>
+        </Link>
+      </div>
+    );
+  }
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Card className="border-none shadow-xl shadow-slate-100 rounded-[32px] bg-gradient-to-br from-slate-900 to-slate-800 text-white overflow-hidden group">
-        <CardContent className="p-8 relative">
-          <Clock className="absolute right-[-20px] top-[-20px] w-48 h-48 text-white/10 rotate-12 group-hover:rotate-0 transition-transform duration-700" />
-          <p className="text-blue-100 font-bold uppercase tracking-[2px] text-xs mb-2">Upcoming</p>
-          <h3 className="text-2xl font-bold mb-6 italic">Next Appointment</h3>
-          <div className="flex items-center gap-4 bg-white/10 p-4 rounded-2xl backdrop-blur-md mb-6">
-            <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center text-[#7BA1C7] font-bold">D</div>
-            <div>
-              <p className="font-bold">{nextAppointment?.doctorName || "No upcoming visit"}</p>
-              <p className="text-sm text-blue-100">
-                {nextAppointment ? `${nextAppointment.timeSlot}` : "Book a doctor to get started"}
-              </p>
-            </div>
+    <div className="space-y-6">
+      <Card className="rounded-2xl border-border bg-card">
+        <CardContent className="p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">Next appointment</p>
+            {nextAppointment && (
+              <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold capitalize text-success">
+                {nextAppointment.status}
+              </span>
+            )}
           </div>
-          <Button variant="outline" className="w-full bg-white/10 border-white/20 text-white hover:bg-white hover:text-slate-900 rounded-xl h-12 font-bold transition-all" onClick={() => window.location.href = "/dashboard/appointment"}>
-            View bookings
-          </Button>
+          <h3 className="mb-2 font-heading text-2xl font-semibold">
+            {nextAppointment?.doctorName || "No upcoming visit"}
+          </h3>
+          <p className="mb-1 text-sm text-muted-foreground tabular">
+            {nextAppointment
+              ? `${nextAppointment.appointmentDate ? new Date(nextAppointment.appointmentDate).toLocaleDateString() : "Date TBD"} · ${nextAppointment.timeSlot}`
+              : "Book a doctor to get started"}
+          </p>
+          <p className="mb-6 text-sm text-muted-foreground">
+            Payment: {nextAppointment?.paymentStatus || "unpaid"} · In clinic
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link href="/dashboard/appointment" className="flex-1">
+              <Button className="w-full">View bookings</Button>
+            </Link>
+            <Link href="/all-doctors" className="flex-1">
+              <Button variant="outline" className="w-full">Find a doctor</Button>
+            </Link>
+          </div>
         </CardContent>
       </Card>
 
-      <div className="space-y-6">
-        <StatCard title="Active Prescriptions" value="0" icon={Activity} color="emerald" />
-        <StatCard title="Medical Reports" value="0" icon={BarChart3} color="amber" />
+      <div className="flex gap-2">
+        {["upcoming", "past"].map((item) => (
+          <button
+            key={item}
+            type="button"
+            onClick={() => setTab(item)}
+            className={`min-h-11 rounded-lg px-4 text-sm font-semibold capitalize transition-all duration-200 ${
+              tab === item ? "bg-primary text-white" : "border border-border bg-card text-foreground hover:bg-secondary"
+            }`}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <div className="space-y-3">
+        {visible.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No {tab} appointments.</p>
+        ) : visible.map((item) => (
+          <div key={item._id} className="hover-lift rounded-2xl border border-border bg-card p-4">
+            <p className="font-semibold">{item.doctorName}</p>
+            <p className="text-sm text-muted-foreground tabular">
+              {item.appointmentDate ? new Date(item.appointmentDate).toLocaleDateString() : "Date TBD"} · {item.timeSlot}
+            </p>
+            <p className="text-sm capitalize text-muted-foreground">{item.status} · {item.paymentStatus || "unpaid"}</p>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -449,22 +519,22 @@ function PatientView() {
 function LabTenStatCard({ title, value, type, percentage }) {
   const styles = {
     revenue: {
-      bg: "bg-white", text: "text-slate-800",
+      bg: "bg-white", text: "text-foreground",
       badgeBg: "bg-blue-500 text-white", iconBg: "bg-pink-50 text-pink-500",
       bars: "bg-pink-500", mutedBars: "bg-pink-100"
     },
     completed: {
-      bg: "bg-white", text: "text-slate-800",
+      bg: "bg-white", text: "text-foreground",
       badgeBg: "bg-blue-500 text-white", iconBg: "bg-blue-50 text-blue-500",
       bars: "bg-blue-500", mutedBars: "bg-blue-100"
     },
     pending: {
-      bg: "bg-white", text: "text-slate-800",
+      bg: "bg-white", text: "text-foreground",
       badgeBg: "bg-blue-500 text-white", iconBg: "bg-teal-50 text-teal-500",
       bars: "bg-teal-400", mutedBars: "bg-teal-50"
     },
     cancelled: {
-      bg: "bg-white", text: "text-slate-800",
+      bg: "bg-white", text: "text-foreground",
       badgeBg: "bg-blue-500 text-white", iconBg: "bg-red-50 text-red-500",
       bars: "bg-red-500", mutedBars: "bg-red-100"
     },
@@ -479,7 +549,7 @@ function LabTenStatCard({ title, value, type, percentage }) {
         [2, 3, 5, 4, 6, 7, 5, 4, 3, 6, 8, 7, 5, 4, 3, 2];
 
   return (
-    <Card className={`border border-slate-100 shadow-xl shadow-slate-100/50 rounded-[32px] ${style.bg} relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl`}>
+    <Card className={`border border-border shadow-xl shadow-slate-100/50 rounded-2xl ${style.bg} relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl`}>
       <CardContent className="p-6">
         <div className="flex flex-col items-center justify-center mb-6 relative">
           <div className={`px-4 py-2 ${style.iconBg} rounded-full text-xs font-bold flex items-center gap-2 shadow-sm border border-white`}>
@@ -517,13 +587,13 @@ const mockReviews = [
 
 function StatCard({ title, value, icon: Icon, color, trend }) {
   const colors = {
-    blue: "bg-slate-50 text-[#7BA1C7] shadow-slate-50",
+    blue: "bg-muted text-[#0F766E] shadow-slate-50",
     emerald: "bg-emerald-50 text-emerald-600 shadow-emerald-100",
     amber: "bg-amber-50 text-amber-600 shadow-amber-100",
     violet: "bg-violet-50 text-violet-600 shadow-violet-100",
   };
   return (
-    <Card className="border-none shadow-lg shadow-slate-50 rounded-[24px] bg-white hover:shadow-xl transition-shadow duration-300">
+    <Card className="border-none shadow-lg shadow-slate-50 rounded-2xl bg-white hover:shadow-xl transition-shadow duration-300">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-4">
           <div className={cn("p-3 rounded-2xl", colors[color])}>
@@ -531,8 +601,8 @@ function StatCard({ title, value, icon: Icon, color, trend }) {
           </div>
           {trend && <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">{trend}</span>}
         </div>
-        <p className="text-slate-500 text-sm font-medium">{title}</p>
-        <p className="text-2xl font-bold text-slate-800 mt-1">{value}</p>
+        <p className="text-muted-foreground text-sm font-medium">{title}</p>
+        <p className="text-2xl font-bold text-foreground mt-1">{value}</p>
       </CardContent>
     </Card>
   );

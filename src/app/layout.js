@@ -1,12 +1,17 @@
-
-import { Geist, Geist_Mono } from "next/font/google";
-import localFont from "next/font/local";
+import { Inter, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { MainConditionalLayout } from "@/components/MainConditionalLayout";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
   subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -14,51 +19,20 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const openRunde = localFont({
-  src: [
-    {
-      path: "../fonts/open-runde/OpenRunde-Regular-BF64ee9c6978988.woff",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../fonts/open-runde/OpenRunde-Medium-BF64ee9c695513a.woff",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../fonts/open-runde/OpenRunde-Semibold-BF64ee9c69788f3.woff",
-      weight: "600",
-      style: "normal",
-    },
-    {
-      path: "../fonts/open-runde/OpenRunde-Bold-BF64ee9c696534f.woff",
-      weight: "700",
-      style: "normal",
-    },
-  ],
-  variable: "--font-open-runde",
-});
-
 export const metadata = {
-  title: "DocSchedule – Smart Healthcare, Simplified",
-  description: "Multi-tenant Doctor Appointment Booking and Scheduling SaaS Platform.",
+  title: "DocSchedule – Find the right doctor. Book a time that works.",
+  description: "Find trusted doctors, compare fees, and book a clinic visit in a few calm steps.",
 };
 
-
 export default function RootLayout({ children }) {
-
-  
-
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${openRunde.variable} font-sans antialiased`}
+        className={`${inter.variable} ${plusJakarta.variable} ${geistMono.variable} bg-background font-sans text-foreground antialiased`}
       >
-       <MainConditionalLayout>
+        <MainConditionalLayout>
           {children}
         </MainConditionalLayout>
-        
       </body>
     </html>
   );

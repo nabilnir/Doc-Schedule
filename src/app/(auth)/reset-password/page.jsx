@@ -111,7 +111,7 @@ function ResetPasswordForm() {
 
     if (success) {
         return (
-            <div className="w-full max-w-md bg-white rounded-[32px] p-10 shadow-soft border border-emerald-50 text-center animate-in fade-in zoom-in duration-500">
+            <div className="w-full max-w-md bg-white rounded-2xl p-10 shadow-soft border border-emerald-50 text-center animate-in fade-in zoom-in duration-500">
                 <div className="flex justify-center mb-6">
                     <div className="p-4 bg-emerald-50 rounded-full">
                         <CheckCircle className="w-12 h-12 text-emerald-500" />
@@ -129,9 +129,9 @@ function ResetPasswordForm() {
     }
 
     return (
-        <div className="w-full max-w-md bg-white rounded-[32px] p-8 shadow-soft border border-white/20">
+        <div className="w-full max-w-md bg-white rounded-2xl p-8 shadow-soft border border-white/20">
             <div className="flex justify-center mb-6">
-                <div className="p-4 bg-black/5 rounded-2xl">
+                <div className="p-4 bg-primary/5 rounded-2xl">
                     <ShieldCheck className="w-8 h-8 text-black" />
                 </div>
             </div>
@@ -157,7 +157,7 @@ function ResetPasswordForm() {
                         value={otp}
                         onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                         placeholder="123456"
-                        className="w-full h-12 px-4 bg-slate-50 border border-slate-100 rounded-2xl focus:bg-white focus:ring-2 focus:ring-black/5 focus:border-black outline-none transition-all placeholder:text-slate-400 text-center text-2xl tracking-[0.5em] font-bold"
+                        className="w-full h-12 px-4 bg-muted border border-border rounded-2xl focus:bg-white focus:ring-2 focus:ring-black/5 focus:border-black outline-none transition-all placeholder:text-slate-400 text-center text-2xl tracking-[0.5em] font-bold"
                     />
                 </div>
 
@@ -171,7 +171,7 @@ function ResetPasswordForm() {
                             value={newPassword}
                             onChange={(e) => setNewPassword(e.target.value)}
                             placeholder="••••••••"
-                            className="w-full h-12 pl-12 pr-12 bg-slate-50 border border-slate-100 rounded-2xl focus:bg-white focus:ring-2 focus:ring-black/5 focus:border-black outline-none transition-all placeholder:text-slate-400"
+                            className="w-full h-12 pl-12 pr-12 bg-muted border border-border rounded-2xl focus:bg-white focus:ring-2 focus:ring-black/5 focus:border-black outline-none transition-all placeholder:text-slate-400"
                         />
                         <button
                             type="button"
@@ -193,7 +193,7 @@ function ResetPasswordForm() {
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             placeholder="••••••••"
-                            className="w-full h-12 pl-12 pr-12 bg-slate-50 border border-slate-100 rounded-2xl focus:bg-white focus:ring-2 focus:ring-black/5 focus:border-black outline-none transition-all placeholder:text-slate-400"
+                            className="w-full h-12 pl-12 pr-12 bg-muted border border-border rounded-2xl focus:bg-white focus:ring-2 focus:ring-black/5 focus:border-black outline-none transition-all placeholder:text-slate-400"
                         />
                         <button
                             type="button"
@@ -208,7 +208,7 @@ function ResetPasswordForm() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-12 bg-black text-white rounded-2xl font-semibold hover:bg-neutral-800 transition-all flex items-center justify-center gap-2 group disabled:opacity-70 mt-4"
+                    className="w-full h-12 bg-primary text-white rounded-2xl font-semibold hover:bg-neutral-800 transition-all flex items-center justify-center gap-2 group disabled:opacity-70 mt-4"
                 >
                     {loading ? (
                         <Loader2 className="w-5 h-5 animate-spin" />

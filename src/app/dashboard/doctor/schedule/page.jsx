@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { PageSkeleton } from "@/components/Skeleton";
 
 export default function DoctorSchedule() {
   const [slots, setSlots] = useState([]);
@@ -41,17 +42,17 @@ export default function DoctorSchedule() {
   };
 
   if (loading) {
-    return <div className="py-20 text-center text-slate-500">Loading schedule...</div>;
+    return <PageSkeleton rows={2} />;
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">My Schedule</h1>
-        <p className="text-slate-500 mt-1">These time slots appear on your public booking page.</p>
+        <h1 className="text-3xl font-bold text-foreground">My Schedule</h1>
+        <p className="text-muted-foreground mt-1">These time slots appear on your public booking page.</p>
       </div>
 
-      <Card className="rounded-[32px] border-slate-100">
+      <Card className="rounded-2xl border-border">
         <CardContent className="p-6 space-y-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <Input
