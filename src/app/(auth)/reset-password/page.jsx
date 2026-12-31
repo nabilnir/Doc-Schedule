@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { Lock, Loader2, CheckCircle, ShieldCheck, Eye, EyeOff } from 'lucide-react';
+import Logo from '@/components/Logo';
 
 function ResetPasswordForm() {
     const searchParams = useSearchParams();
@@ -246,7 +248,10 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
     return (
-        <div className="min-h-screen hero-gradient flex items-center justify-center p-4">
+        <div className="min-h-screen hero-gradient flex flex-col items-center justify-center p-4 pt-28">
+            <Link href="/" className="mb-6 flex items-center" aria-label="DocSchedule home">
+                <Logo className="h-10 w-auto" />
+            </Link>
             <Suspense fallback={
                 <div className="flex bg-white rounded-3xl p-12 shadow-soft items-center justify-center">
                     <Loader2 className="w-10 h-10 animate-spin text-black" />

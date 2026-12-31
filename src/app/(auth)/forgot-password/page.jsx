@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Mail, ArrowLeft, Loader2, KeyRound } from 'lucide-react';
+import Logo from '@/components/Logo';
 
 export default function ForgotPasswordPage() {
     const [email, setEmail] = useState('');
@@ -44,7 +45,10 @@ export default function ForgotPasswordPage() {
     };
 
     return (
-        <div className="min-h-screen hero-gradient flex items-center justify-center p-4">
+        <div className="min-h-screen hero-gradient flex flex-col items-center justify-center p-4 pt-28">
+            <Link href="/" className="mb-6 flex items-center" aria-label="DocSchedule home">
+                <Logo className="h-10 w-auto" />
+            </Link>
             <div className="w-full max-w-md bg-white rounded-2xl p-8 shadow-soft border border-white/20">
                 <div className="flex justify-center mb-6">
                     <div className="p-4 bg-primary/5 rounded-2xl">

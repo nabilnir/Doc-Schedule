@@ -20,6 +20,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import * as Tooltip from "@radix-ui/react-tooltip"; // If needed, but let's stick to Sheet
+import Logo from "@/components/Logo";
 
 export default function DashboardHeader({ sidebar }) {
   const { data: session } = useSession();
@@ -87,9 +88,9 @@ export default function DashboardHeader({ sidebar }) {
         </Sheet>
 
         {/* Brand for mobile */}
-        <div className="sm:hidden font-bold text-xl tracking-tight text-foreground">
-          DocSchedule
-        </div>
+        <Link href="/" className="sm:hidden" aria-label="DocSchedule home">
+          <Logo className="h-8 w-auto" />
+        </Link>
       </div>
 
       {/* Search Bar - Desktop */}
