@@ -17,6 +17,7 @@ const PaymentGatewaySection = () => {
                         </div>
                         <h2 className="text-3xl sm:text-4xl md:text-[56px] font-bold leading-[1.1] text-[#1A1A1A] mb-8 flex flex-wrap items-center gap-x-4">
                             Integrated
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src="/brand/stripe.png" alt="Stripe" className="h-10 md:h-14 object-contain inline-block" />
                             processing.
                         </h2>

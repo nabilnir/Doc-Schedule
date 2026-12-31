@@ -2,11 +2,13 @@
   "name": "doc-schedule",
   "version": "0.1.0",
   "private": true,
+  "description": "Healthcare appointment platform with doctor scheduling, patient booking, payments, and dashboards.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "test-db": "node scripts/test-db.js"
   },
   "dependencies": {
     "@google-cloud/local-auth": "^2.1.0",
@@ -14,7 +16,6 @@
     "@stripe/stripe-js": "^8.8.0",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
-    "cli": "^1.0.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "firebase": "^12.9.0",

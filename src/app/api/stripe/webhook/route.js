@@ -1,10 +1,15 @@
-import Stripe from "stripe";
+import connectDB from "@/lib/mongodb";
+import Appointment from "@/models/Appointment";
+import { getStripe, isStripeConfigured } from "@/lib/stripe";
 
 export const runtime = "nodejs";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-
 export async function POST(req) {
+  if (!isStripeConfigured() || !process.env.STRIPE_WEBHOOK_SECRET) {
+    return new Response("Stripe webhook is not configured.", { status: 503 });
+  }
+
+  const stripe = getStripe();
   const sig = req.headers.get("stripe-signature");
   const body = await req.text();
 
@@ -23,13 +28,16 @@ export async function POST(req) {
 
   if (event.type === "checkout.session.completed") {
     const session = event.data.object;
-    const appointmentId = session.metadata.appointmentId;
+    const appointmentId = session.metadata?.appointmentId;
 
-    // 1️⃣ Update appointment status → confirmed
-    // await Appointment.findByIdAndUpdate(appointmentId, { status: "confirmed" });
-
-    // 2️⃣ Trigger integrations
-    // await handleConfirmedAppointment(appointmentId);
+    if (appointmentId) {
+      await connectDB();
+      await Appointment.findByIdAndUpdate(appointmentId, {
+        status: "confirmed",
+        paymentStatus: "paid",
+        stripeSessionId: session.id,
+      });
+    }
   }
 
   return new Response("OK", { status: 200 });

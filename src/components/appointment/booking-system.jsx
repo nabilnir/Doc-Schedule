@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { format, addDays, startOfToday } from "date-fns";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,14 +17,15 @@ import { bookAppointment, getBookedSlots } from "@/app/actions/book-appointment"
 import { useSession } from "next-auth/react";
 
 export default function BookingSystem({ doctor }) {
+  const router = useRouter();
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [isPending, setIsPending] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bookedSlots, setBookedSlots] = useState([]);
-  const { data: session, update } = useSession();
+  const [statusMessage, setStatusMessage] = useState("");
+  const { data: session } = useSession();
 
-  // Patient Information State
   const [patientInfo, setPatientInfo] = useState({
     name: "",
     age: "",
@@ -31,66 +33,90 @@ export default function BookingSystem({ doctor }) {
     email: "",
   });
 
-  // When the date changes, the booked slot will be fetched from the database.
   useEffect(() => {
     const fetchBookedSlots = async () => {
       if (doctor?._id) {
         const slots = await getBookedSlots(doctor._id, selectedDate);
         setBookedSlots(slots);
-        setSelectedSlot(null); // Changing the date will reset the previously selected slot.
+        setSelectedSlot(null);
       }
     };
     fetchBookedSlots();
   }, [selectedDate, doctor?._id]);
 
-  useEffect(() => {
-    if (session?.user) {
-      setPatientInfo((prev) => ({
-        ...prev,
-        // যদি আগে থেকে নাম/ইমেইল না থাকে (খালি থাকে), তবেই সেশনের ডাটা বসবে
-        name: prev.name || session.user.name || "",
-        email: prev.email || session.user.email || "",
-      }));
-    }
-  }, [session]);
+  const patientName = patientInfo.name || session?.user?.name || "";
+  const patientEmail = patientInfo.email || session?.user?.email || "";
 
   const quickDates = Array.from({ length: 4 }, (_, i) =>
     addDays(startOfToday(), i),
   );
 
-  const dummySlots = doctor?.time_slots || [
-    "09:00 AM",
-    "10:00 AM",
-    "11:30 AM",
-    "02:00 PM",
-    "04:00 PM",
-    "05:30 PM",
-  ];
+  const dummySlots = doctor?.time_slots?.length
+    ? doctor.time_slots
+    : [
+        "09:00 AM",
+        "10:00 AM",
+        "11:30 AM",
+        "02:00 PM",
+        "04:00 PM",
+        "05:30 PM",
+      ];
 
   const handleInputChange = (e) => {
     setPatientInfo({ ...patientInfo, [e.target.name]: e.target.value });
   };
 
+  const startCheckout = async (appointmentId) => {
+    const response = await fetch("/api/stripe/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ appointmentId }),
+    });
+    const data = await response.json();
+
+    if (response.ok && data.url) {
+      window.location.href = data.url;
+      return true;
+    }
+
+    setStatusMessage(data.error || "Payment could not be started. Your appointment is saved as unpaid.");
+    return false;
+  };
+
   const handleFinalSubmit = async () => {
-    if (!patientInfo.name || !patientInfo.age || !patientInfo.email)
+    if (!session) {
+      router.push("/login");
+      return;
+    }
+
+    if (!patientName || !patientInfo.age || !patientEmail)
       return alert("Please fill name, age and email");
 
     setIsPending(true);
+    setStatusMessage("");
     const result = await bookAppointment({
       doctorId: doctor?._id,
       doctorName: doctor?.name,
       date: selectedDate,
       slot: selectedSlot,
-      patientDetails: patientInfo,
+      patientDetails: { ...patientInfo, name: patientName, email: patientEmail },
     });
 
     if (result.success) {
-      alert("Appointment Booked Successfully!");
       setIsModalOpen(false);
       setSelectedSlot(null);
-      // If the booking is successful, you can fetch again to update the slot list.
       const updatedSlots = await getBookedSlots(doctor._id, selectedDate);
       setBookedSlots(updatedSlots);
+
+      if (result.requiresPayment) {
+        const redirected = await startCheckout(result.appointmentId);
+        if (!redirected) {
+          setIsPending(false);
+        }
+        return;
+      }
+
+      setStatusMessage("Appointment booked successfully.");
     } else {
       alert("Error: " + result.error);
     }
@@ -101,7 +127,12 @@ export default function BookingSystem({ doctor }) {
     <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
       <div className="h-[1px] bg-slate-100 w-full mb-6" />
 
-      {/* Date Select */}
+      {statusMessage && (
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
+          {statusMessage}
+        </div>
+      )}
+
       <div className="space-y-3">
         <label className="text-sm font-bold text-slate-700">
           Select Appointment Date
@@ -123,19 +154,17 @@ export default function BookingSystem({ doctor }) {
                 : format(date, "EEE, d MMM")}
             </button>
           ))}
-          {/* Popover Calendar remains same */}
         </div>
       </div>
 
-      {/* Slots Section */}
       <div className="bg-slate-50/50 p-6 rounded-3xl border border-slate-100 shadow-inner">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
           {dummySlots.map((slot) => {
-            const isBooked = bookedSlots.includes(slot); // Check if the slot is booked or not.
+            const isBooked = bookedSlots.includes(slot);
             return (
               <button
                 key={slot}
-                disabled={isBooked} // Will be disabled if booked.
+                disabled={isBooked}
                 onClick={() => setSelectedSlot(slot)}
                 className={cn(
                   "py-3 text-xs font-bold rounded-2xl border transition-all relative overflow-hidden",
@@ -158,7 +187,6 @@ export default function BookingSystem({ doctor }) {
         </div>
       </div>
 
-      {/* Footer and Modal remain same as your code */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-dashed">
         <div className="text-sm font-bold text-slate-700">
           {selectedSlot
@@ -168,16 +196,20 @@ export default function BookingSystem({ doctor }) {
 
         <Button
           disabled={!selectedSlot}
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => {
+            if (!session) {
+              router.push("/login");
+              return;
+            }
+            setIsModalOpen(true);
+          }}
           className="w-full sm:w-auto bg-black hover:bg-slate-800 text-white px-10 py-7 rounded-2xl font-bold text-lg shadow-xl shadow-slate-200"
         >
-          Confirm & Proceed
+          {session ? "Confirm & Proceed" : "Sign in to book"}
         </Button>
       </div>
 
-      {/* Patient Info Modal remains same as your code */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        {/* ... Modal Content ... */}
         <DialogContent className="sm:max-w-[425px] rounded-[32px] bg-white p-8">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">Patient Details</DialogTitle>
@@ -187,7 +219,7 @@ export default function BookingSystem({ doctor }) {
               <Label>Patient Name</Label>
               <Input
                 name="name"
-                value={patientInfo.name}
+                value={patientName}
                 placeholder="Full Name"
                 onChange={handleInputChange}
                 className="rounded-xl h-12"
@@ -198,7 +230,7 @@ export default function BookingSystem({ doctor }) {
               <Input
                 name="email"
                 type="email"
-                value={patientInfo.email}
+                value={patientEmail}
                 placeholder="email@example.com"
                 onChange={handleInputChange}
                 className="rounded-xl h-12"
@@ -231,7 +263,7 @@ export default function BookingSystem({ doctor }) {
           </div>
           <DialogFooter>
             <Button onClick={handleFinalSubmit} disabled={isPending} className="w-full bg-black hover:bg-slate-800 text-white py-7 rounded-2xl font-bold text-lg shadow-xl shadow-slate-200">
-              {isPending ? "Processing..." : "Submit Appointment"}
+              {isPending ? "Processing..." : doctor?.fee ? "Submit & Pay" : "Submit Appointment"}
             </Button>
           </DialogFooter>
         </DialogContent>

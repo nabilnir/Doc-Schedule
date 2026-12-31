@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
-
 const UserSchema = new mongoose.Schema({
     fullName: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
@@ -18,16 +17,16 @@ const UserSchema = new mongoose.Schema({
     loginAttempts: { type: Number, default: 0 },
     otpAttempts: { type: Number, default: 0 },
     isBlocked: { type: Boolean, default: false },
+    planType: { type: String, enum: ["free", "monthly", "yearly"], default: "free" },
+    planStartDate: { type: Date, default: null },
 }, {
     timestamps: true,
-    collection: 'users'
+    collection: "users"
 });
 
 UserSchema.pre("save", async function () {
     if (!this.password) return;
-    // Skip if not modified
     if (!this.isModified("password")) return;
-    // Skip if already a bcrypt hash (prevents double-hashing)
     if (this.password.startsWith("$2b$") || this.password.startsWith("$2a$")) return;
     this.password = await bcrypt.hash(this.password, 10);
 });

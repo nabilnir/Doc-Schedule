@@ -2,30 +2,42 @@
 
 import connectDB from "@/lib/mongodb";
 import Appointment from "@/models/Appointment";
+import Doctor from "@/models/Doctor";
+import Notification from "@/models/Notification";
 import { sendEmail } from "@/lib/mail";
 import { format, startOfDay, endOfDay } from "date-fns";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../api/auth/[...nextauth]/route";
 import { google } from "googleapis";
+import mongoose from "mongoose";
 
-// --- Google Calendar Configuration ---
-const oauth2Client = new google.auth.OAuth2(
-  process.env.GOOGLE_CLIENT_ID,
-  process.env.GOOGLE_CLIENT_SECRET
-);
+function isGoogleCalendarConfigured() {
+  return Boolean(
+    process.env.GOOGLE_CLIENT_ID &&
+      process.env.GOOGLE_CLIENT_SECRET &&
+      process.env.GOOGLE_REFRESH_TOKEN
+  );
+}
 
-oauth2Client.setCredentials({
-  refresh_token: process.env.GOOGLE_REFRESH_TOKEN,
-});
+function getCalendarClient() {
+  const oauth2Client = new google.auth.OAuth2(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET
+  );
 
-const calendar = google.calendar({ version: "v3", auth: oauth2Client });
+  oauth2Client.setCredentials({
+    refresh_token: process.env.GOOGLE_REFRESH_TOKEN,
+  });
 
-/**
- * Helper: Adds the appointment to Google Calendar and sends an email invitation.
- */
+  return google.calendar({ version: "v3", auth: oauth2Client });
+}
+
 async function addToGoogleCalendar(appointment) {
+  if (!isGoogleCalendarConfigured()) {
+    return { synced: false, reason: "Google Calendar is not configured." };
+  }
+
   try {
-    // 1. Parse time slot (e.g., "10:00 AM") to set Date object hours
     const appointmentDate = new Date(appointment.appointmentDate);
     const [time, modifier] = appointment.timeSlot.split(" ");
     let [hours, minutes] = time.split(":").map(Number);
@@ -38,97 +50,98 @@ async function addToGoogleCalendar(appointment) {
 
     const startTime = new Date(appointmentDate);
     startTime.setHours(hours, minutes, 0, 0);
-    
-    // Set appointment duration to 1 hour
-    const endTime = new Date(startTime.getTime() + 60 * 60 * 1000); 
+    const endTime = new Date(startTime.getTime() + 60 * 60 * 1000);
 
     const event = {
       summary: `Medical Appointment: ${appointment.doctorName}`,
       location: "Clinic / Hospital",
       description: `Patient: ${appointment.patientName}, Age: ${appointment.patientAge}. Booked via DocSchedule.`,
-      start: { 
-        dateTime: startTime.toISOString(), 
-        timeZone: "Asia/Dhaka" 
+      start: {
+        dateTime: startTime.toISOString(),
+        timeZone: "Asia/Dhaka",
       },
-      end: { 
-        dateTime: endTime.toISOString(), 
-        timeZone: "Asia/Dhaka" 
+      end: {
+        dateTime: endTime.toISOString(),
+        timeZone: "Asia/Dhaka",
       },
-      // Adding the patient as an attendee triggers the invitation email
-      attendees: [
-        { email: appointment.patientEmail },
-      ],
+      attendees: [{ email: appointment.patientEmail }],
       reminders: {
         useDefault: false,
         overrides: [
-          { method: "email", minutes: 1440 }, // 24 hours before
-          { method: "popup", minutes: 60 },   // 1 hour before
+          { method: "email", minutes: 1440 },
+          { method: "popup", minutes: 60 },
         ],
       },
     };
 
-    // 2. Insert event to Google Calendar
-    // sendUpdates: "all" is critical for the guest to receive the email
+    const calendar = getCalendarClient();
     await calendar.events.insert({
       calendarId: "primary",
       requestBody: event,
-      sendUpdates: "all", 
+      sendUpdates: "all",
     });
 
-    console.log("LOG: Google Calendar Event Created & Invitation Sent");
-    return true;
+    return { synced: true };
   } catch (error) {
-    console.error("LOG: Google Calendar API Error:", error.message);
-    return false;
+    console.error("Google Calendar API Error:", error.message);
+    return { synced: false, reason: "Google Calendar sync failed." };
   }
 }
 
-// --- Server Actions ---
-
-/**
- * Fetches already booked slots for a specific doctor on a specific date.
- */
 export async function getBookedSlots(doctorId, date) {
   try {
+    if (!doctorId || !mongoose.Types.ObjectId.isValid(doctorId)) {
+      return [];
+    }
+
     await connectDB();
     const targetDate = new Date(date);
     const appointments = await Appointment.find({
       doctorId: doctorId,
-      appointmentDate: { $gte: startOfDay(targetDate), $lte: endOfDay(targetDate) }
-    }).select('timeSlot');
-    return appointments.map(app => app.timeSlot);
+      status: { $ne: "cancelled" },
+      appointmentDate: { $gte: startOfDay(targetDate), $lte: endOfDay(targetDate) },
+    }).select("timeSlot");
+    return appointments.map((app) => app.timeSlot);
   } catch (error) {
-    console.error("LOG: Error fetching booked slots:", error);
+    console.error("Error fetching booked slots:", error.message);
     return [];
   }
 }
 
-/**
- * Main action to book an appointment, save to DB, and sync with Calendar/Email.
- */
 export async function bookAppointment(data) {
   const session = await getServerSession(authOptions);
-  
-  // Check if user is logged in
-  if (!session) return { success: false, error: "Unauthorized access." };
+
+  if (!session) return { success: false, error: "Please sign in to book an appointment." };
 
   try {
-    console.log("LOG: Initializing booking process...");
+    if (!data?.doctorId || !mongoose.Types.ObjectId.isValid(data.doctorId)) {
+      return { success: false, error: "Invalid doctor." };
+    }
+
+    if (!data?.slot || !data?.date || !data?.patientDetails?.name || !data?.patientDetails?.email) {
+      return { success: false, error: "Missing booking details." };
+    }
+
     await connectDB();
 
-    // 1. Check for duplicate bookings in the same slot
+    const doctor = await Doctor.findById(data.doctorId).lean();
+    if (!doctor) {
+      return { success: false, error: "Doctor not found." };
+    }
+
     const existing = await Appointment.findOne({
       doctorId: data.doctorId,
       appointmentDate: { $gte: startOfDay(new Date(data.date)), $lte: endOfDay(new Date(data.date)) },
-      timeSlot: data.slot
+      timeSlot: data.slot,
+      status: { $ne: "cancelled" },
     });
 
     if (existing) return { success: false, error: "This time slot is already taken." };
 
-    // 2. Save appointment details to MongoDB
+    const fee = Number(doctor.fee) || 0;
     const newApp = new Appointment({
       doctorId: data.doctorId,
-      doctorName: data.doctorName,
+      doctorName: data.doctorName || doctor.name,
       appointmentDate: data.date,
       timeSlot: data.slot,
       patientName: data.patientDetails.name,
@@ -136,37 +149,52 @@ export async function bookAppointment(data) {
       patientBloodGroup: data.patientDetails.bloodGroup,
       patientEmail: data.patientDetails.email,
       userEmail: session.user.email,
+      fee,
+      status: "pending",
+      paymentStatus: fee > 0 ? "unpaid" : "not_required",
     });
-    
+
     const savedApp = await newApp.save();
-    console.log("LOG: Appointment record saved to database.");
+    const calendarResult = await addToGoogleCalendar(savedApp);
 
-    // 3. Sync with Google Calendar (Sends the auto-invite)
-    await addToGoogleCalendar(savedApp);
-
-    // 4. Send a custom confirmation email via Nodemailer
     const emailBody = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
         <h2 style="color: #4CAF50;">Booking Confirmed!</h2>
         <p>Hello <strong>${data.patientDetails.name}</strong>,</p>
         <p>Your appointment has been successfully scheduled.</p>
         <div style="background-color: #f9f9f9; padding: 15px; border-radius: 5px;">
-          <p><strong>Doctor:</strong> ${data.doctorName}</p>
-          <p><strong>Date:</strong> ${format(new Date(data.date), 'PPPP')}</p>
+          <p><strong>Doctor:</strong> ${savedApp.doctorName}</p>
+          <p><strong>Date:</strong> ${format(new Date(data.date), "PPPP")}</p>
           <p><strong>Time:</strong> ${data.slot}</p>
         </div>
         <p style="font-size: 0.9em; color: #666; margin-top: 20px;">
-          * A Google Calendar invitation has also been sent to your email.
+          ${calendarResult.synced ? "A Google Calendar invitation has also been sent to your email." : "Calendar sync was skipped or unavailable for this booking."}
         </p>
       </div>
     `;
 
-    console.log(`LOG: Sending Nodemailer confirmation to ${data.patientDetails.email}`);
     await sendEmail(data.patientDetails.email, "Appointment Confirmed - DocSchedule", emailBody);
-    
-    return { success: true };
+
+    const notificationMessage = `${data.patientDetails.name} booked ${savedApp.doctorName} at ${data.slot}`;
+    const notificationTargets = [session.user.email, doctor.email].filter(Boolean);
+
+    await Notification.insertMany(
+      [...new Set(notificationTargets)].map((userEmail) => ({
+        userEmail,
+        message: notificationMessage,
+        type: "appointment",
+      }))
+    );
+
+    return {
+      success: true,
+      appointmentId: savedApp._id.toString(),
+      fee,
+      requiresPayment: fee > 0,
+      calendarSynced: calendarResult.synced,
+    };
   } catch (error) {
-    console.error("LOG: Fatal Booking Error:", error);
-    return { success: false, error: error.message || "An internal server error occurred." };
+    console.error("Fatal Booking Error:", error.message);
+    return { success: false, error: "Unable to book this appointment right now." };
   }
 }

@@ -67,6 +67,7 @@ const DashboardShowcase = () => {
                         <div className="bg-white/5 rounded-2xl md:rounded-3xl p-4 md:p-6 border border-white/10 flex-grow">
                             <div className="flex items-center gap-4 mb-8">
                                 <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#7BA1C7]/20 shadow-lg">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                         src="/homepage/Robert James.jpg"
                                         alt="Robert Wills"

@@ -296,7 +296,7 @@ export default function RegisterPage() {
                                 <KeyRound className="w-8 h-8 text-[#3CA9DB]" />
                             </div>
                             <h2 className="text-2xl font-bold mb-2">Check your email</h2>
-                            <p className="text-gray-500 text-sm mb-8">Weve sent a 6-digit code to <br /><strong>{form.email}</strong></p>
+                            <p className="text-gray-500 text-sm mb-8">We&apos;ve sent a 6-digit code to <br /><strong>{form.email}</strong></p>
 
                             {error && <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-600 text-sm border border-red-100">{error}</div>}
 

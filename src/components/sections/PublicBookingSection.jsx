@@ -14,6 +14,7 @@ const PublicBookingSection = () => {
                             <div className="bg-white rounded-[28px] md:rounded-[38px] p-6 md:p-10">
                                 <div className="flex flex-col items-center text-center space-y-4 mb-10">
                                     <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-[#7BA1C7]/20 shadow-xl">
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
                                             src="/homepage/Melona Wills.jpg"
                                             alt="Dr. Melona Wills"
@@ -75,7 +76,7 @@ const PublicBookingSection = () => {
                                     <Share2 className="w-6 h-6" />
                                 </div>
                                 <h4 className="text-xl font-bold">Share Anywhere</h4>
-                                <p className="text-[#666666]">Link your profile in social media, business cards, or your clinic's website.</p>
+                                <p className="text-[#666666]">Link your profile in social media, business cards, or your clinic&apos;s website.</p>
                             </div>
                             <div className="space-y-4">
                                 <div className="w-12 h-12 bg-[#F0F7FF] rounded-2xl flex items-center justify-center text-[#7BA1C7]">

@@ -17,7 +17,7 @@ const IntakeFormsSection = () => {
                                 <div className="space-y-2">
                                     <label className="text-sm font-bold text-gray-400 uppercase">Primary Symptoms</label>
                                     <div className="w-full p-4 bg-gray-50 rounded-2xl border border-transparent focus:border-[#7BA1C7] outline-none min-h-[100px] text-sm italic">
-                                        "Constant back pain for 3 days..."
+                                        &quot;Constant back pain for 3 days...&quot;
                                     </div>
                                 </div>
 
@@ -70,7 +70,7 @@ const IntakeFormsSection = () => {
                                 </div>
                                 <div>
                                     <h4 className="text-xl font-bold">Comprehensive History</h4>
-                                    <p className="text-[#666666]">Doctors arrive prepared with full context of the patient's condition.</p>
+                                    <p className="text-[#666666]">Doctors arrive prepared with full context of the patient&apos;s condition.</p>
                                 </div>
                             </div>
                         </div>
