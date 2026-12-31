@@ -1,5 +1,3 @@
-"use strict";
-
 "use client";
 
 import React, { useState, useEffect, Suspense } from 'react';
@@ -99,7 +97,7 @@ function ResetPasswordForm() {
             if (res.ok) {
                 setResendTimer(60);
                 setCanResend(false);
-                setResendMessage('New code sent to your terminal/email!');
+                setResendMessage('A new reset code has been sent.');
             } else {
                 const data = await res.json();
                 setError(data.error || 'Failed to resend code');

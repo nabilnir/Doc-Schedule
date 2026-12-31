@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import BookingSystem from "./booking-system";
 import { cn } from "@/lib/utils";
+import { getSafeImageSrc } from "@/lib/images";
 
 export default function DoctorCard({ doctor }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -15,7 +16,7 @@ export default function DoctorCard({ doctor }) {
       <div className="p-8 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-4 w-full">
           <Image
-            src={doctor.image || "https://i.ibb.co/RGh95m3d/portrait-happy-ethnic-student-cheerful-600nw-2163470599.webp"}
+            src={getSafeImageSrc(doctor.image, "/homepage/Melona Wills.jpg")}
             width={64}
             height={64}
             className="w-16 h-16 rounded-full object-cover"

@@ -1,5 +1,3 @@
-"use strict";
-
 "use client";
 
 import React, { useState } from 'react';
@@ -56,7 +54,7 @@ export default function ForgotPasswordPage() {
 
                 <h1 className="text-3xl font-bold text-center mb-2 tracking-tight">Forgot Password?</h1>
                 <p className="text-center text-muted-foreground mb-8">
-                    Enter your email address and we'll send you a 6-digit code to reset your password.
+                    Enter your email address and we&apos;ll send you a 6-digit code to reset your password.
                 </p>
 
                 {message && (

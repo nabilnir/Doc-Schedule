@@ -95,8 +95,6 @@ export default function SettingsPage() {
         setLoading(true);
         setMessage({ type: "", text: "" });
 
-        console.log("Submitting Profile Update:", profileForm);
-
         try {
             const res = await fetch("/api/user/update-profile", {
                 method: "POST",
@@ -105,7 +103,6 @@ export default function SettingsPage() {
             });
 
             const data = await res.json();
-            console.log("Profile Update Response:", data);
 
             if (res.ok) {
                 setMessage({ type: "success", text: data.message });

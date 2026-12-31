@@ -6,7 +6,7 @@ import User from "@/models/User";
 import Doctor from "@/models/Doctor";
 import Appointment from "@/models/Appointment";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET() {
     try {
@@ -18,29 +18,40 @@ export async function GET() {
 
         await connectDB();
 
-        // Run queries concurrently
-        const [patientsCount, doctorsCount, appointmentsCount] = await Promise.all([
+        const [
+            patientsCount,
+            doctorsCount,
+            appointmentsCount,
+            pendingAppointments,
+            completedAppointments,
+            cancelledAppointments,
+            paidAppointments,
+            paidAppointmentsDocs,
+        ] = await Promise.all([
             User.countDocuments({ role: "patient" }),
             Doctor.countDocuments({}),
             Appointment.countDocuments({}),
+            Appointment.countDocuments({ status: "pending" }),
+            Appointment.countDocuments({ status: "completed" }),
+            Appointment.countDocuments({ status: "cancelled" }),
+            Appointment.countDocuments({ paymentStatus: "paid" }),
+            Appointment.find({ paymentStatus: "paid" }).select("fee").lean(),
         ]);
 
-        // Mock revenue or define some basic logic if fees were stored
-        // Assuming $15 per appointment for placeholder logic
-        const placeholderRevenueAmount = appointmentsCount * 15;
+        const totalRevenue = paidAppointmentsDocs.reduce((sum, item) => sum + (Number(item.fee) || 0), 0);
 
-        // Optionally format revenue, but we can return raw numbers and format on frontend
-        const stats = {
+        return NextResponse.json({
             totalPatients: patientsCount,
             totalDoctors: doctorsCount,
             totalAppointments: appointmentsCount,
-            totalRevenue: placeholderRevenueAmount
-        };
-
-        return NextResponse.json(stats, { status: 200 });
-
+            totalRevenue,
+            pendingAppointments,
+            completedAppointments,
+            cancelledAppointments,
+            paidAppointments,
+        }, { status: 200 });
     } catch (error) {
-        console.error("Error fetching admin stats:", error);
+        console.error("Error fetching admin stats:", error.message);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

@@ -25,7 +25,7 @@ export default function DashboardPage() {
     } else {
       setLoading(false);
     }
-  }, [session, status]);
+  }, [session, status, router]);
 
   const checkDoctorProfile = async () => {
     try {
@@ -59,9 +59,12 @@ export default function DashboardPage() {
           </h1>
           <p className="text-slate-500 mt-1 capitalize">{role} Dashboard Overview</p>
         </div>
-        <Button className="bg-black hover:bg-slate-800 text-white rounded-2xl h-12 px-6 font-bold shadow-lg shadow-slate-200 transition-all hover:scale-[1.02]">
+        <Button
+          className="bg-black hover:bg-slate-800 text-white rounded-2xl h-12 px-6 font-bold shadow-lg shadow-slate-200 transition-all hover:scale-[1.02]"
+          onClick={() => router.push(role === "admin" ? "/dashboard/admin/patients" : role === "doctor" ? "/dashboard/doctor/schedule" : "/all-doctors")}
+        >
           <PlusCircle className="w-5 h-5 mr-2 text-[#7BA1C7]" />
-          {role === "admin" ? "Admit User" : role === "doctor" ? "Add Slot" : "Book Appointment"}
+          {role === "admin" ? "View Patients" : role === "doctor" ? "Add Slot" : "Book Appointment"}
         </Button>
       </div>
 
@@ -111,17 +114,28 @@ function AdminView() {
     totalPatients: 0,
     totalDoctors: 0,
     totalAppointments: 0,
-    totalRevenue: 0
+    totalRevenue: 0,
+    pendingAppointments: 0,
+    completedAppointments: 0,
+    cancelledAppointments: 0
   });
   const [loading, setLoading] = useState(true);
+  const [appointments, setAppointments] = useState([]);
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const res = await fetch("/api/admin/stats");
-        if (res.ok) {
-          const data = await res.json();
+        const [statsRes, appointmentsRes] = await Promise.all([
+          fetch("/api/admin/stats"),
+          fetch("/api/appointments"),
+        ]);
+        if (statsRes.ok) {
+          const data = await statsRes.json();
           setStats(data);
+        }
+        if (appointmentsRes.ok) {
+          const data = await appointmentsRes.json();
+          setAppointments(data.appointments || []);
         }
       } catch (error) {
         console.error("Failed to fetch admin stats:", error);
@@ -148,9 +162,9 @@ function AdminView() {
       {/* TOP STATS ROW */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <LabTenStatCard title="Revenue" value={`$${stats.totalRevenue.toLocaleString()}`} type="revenue" percentage="86%" />
-        <LabTenStatCard title="Completed" value={stats.totalAppointments.toLocaleString()} type="completed" percentage="64%" />
-        <LabTenStatCard title="Pending" value="150" type="pending" percentage="43%" />
-        <LabTenStatCard title="Cancelled" value="42" type="cancelled" percentage="24%" />
+        <LabTenStatCard title="Completed" value={(stats.completedAppointments || 0).toLocaleString()} type="completed" percentage="64%" />
+        <LabTenStatCard title="Pending" value={(stats.pendingAppointments || 0).toLocaleString()} type="pending" percentage="43%" />
+        <LabTenStatCard title="Cancelled" value={(stats.cancelledAppointments || 0).toLocaleString()} type="cancelled" percentage="24%" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -282,38 +296,31 @@ function AdminView() {
                 </tr>
               </thead>
               <tbody>
-                {mockAppointments.map((app, i) => (
-                  <tr key={i} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                {appointments.length === 0 ? (
+                  <tr>
+                    <td className="py-6 px-2 text-slate-400" colSpan={6}>No appointments yet.</td>
+                  </tr>
+                ) : appointments.slice(0, 8).map((app) => (
+                  <tr key={app._id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
                     <td className="py-4 px-2">
-                      <div className="flex items-center gap-3">
-                        <img src={app.doctor.img} className="w-9 h-9 rounded-full object-cover border border-slate-200" alt="" />
-                        <div>
-                          <p className="font-bold text-slate-800">{app.doctor.name}</p>
-                          <p className="text-[10px] text-slate-400">{app.doctor.role}</p>
-                        </div>
-                      </div>
+                      <p className="font-bold text-slate-800">{app.doctorName}</p>
                     </td>
                     <td className="py-4 px-2">
-                      <p className="font-bold text-slate-800">{app.time}</p>
-                      <p className="text-[10px] text-slate-400">{app.date}</p>
+                      <p className="font-bold text-slate-800">{app.timeSlot}</p>
+                      <p className="text-[10px] text-slate-400">{app.appointmentDate ? new Date(app.appointmentDate).toLocaleDateString() : ""}</p>
                     </td>
                     <td className="py-4 px-2">
-                      <div className="flex items-center gap-3">
-                        <img src={app.patient.img} className="w-8 h-8 rounded-full object-cover" alt="" />
-                        <div>
-                          <p className="font-bold text-slate-800 text-xs">{app.patient.name}</p>
-                          <p className="text-[10px] text-slate-400">Age {app.patient.age}</p>
-                        </div>
-                      </div>
+                      <p className="font-bold text-slate-800 text-xs">{app.patientName}</p>
+                      <p className="text-[10px] text-slate-400">Age {app.patientAge || "n/a"}</p>
                     </td>
-                    <td className="py-4 px-2 font-medium text-slate-600 text-xs">{app.treatment}</td>
+                    <td className="py-4 px-2 font-medium text-slate-600 text-xs">Consultation</td>
                     <td className="py-4 px-2">
-                      <span className={`text-xs font-semibold ${app.payment === 'Pending' ? 'text-amber-500' : app.payment === 'Paid' ? 'text-emerald-500' : 'text-slate-500'}`}>{app.payment}</span>
+                      <span className={`text-xs font-semibold ${app.paymentStatus === "paid" ? "text-emerald-500" : "text-amber-500"}`}>{app.paymentStatus || "unpaid"}</span>
                     </td>
                     <td className="py-4 px-2">
                       <span className={cn("px-2.5 py-1 rounded-full text-[10px] font-bold",
-                        app.status === 'In progress' ? 'bg-blue-50 text-blue-600' :
-                          app.status === 'Completed' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'
+                        app.status === "confirmed" ? "bg-blue-50 text-blue-600" :
+                          app.status === "completed" ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
                       )}>{app.status}</span>
                     </td>
                   </tr>
@@ -335,6 +342,7 @@ function AdminView() {
               <div key={i} className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
                 <div className="flex justify-between items-start mb-3">
                   <div className="flex items-center gap-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={rev.img} className="w-8 h-8 rounded-full object-cover" alt="" />
                     <div>
                       <p className="text-xs font-bold text-slate-800">{rev.name}</p>
@@ -358,19 +366,56 @@ function AdminView() {
 }
 
 function DoctorView() {
+  const [appointments, setAppointments] = useState([]);
+
+  useEffect(() => {
+    fetch("/api/appointments")
+      .then((res) => res.json())
+      .then((data) => setAppointments(data.appointments || []))
+      .catch(() => setAppointments([]));
+  }, []);
+
+  const today = new Date().toDateString();
+  const todaysCount = appointments.filter((item) => item.appointmentDate && new Date(item.appointmentDate).toDateString() === today && item.status !== "cancelled").length;
+  const completedCount = appointments.filter((item) => item.status === "completed").length;
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <StatCard title="Today's Appointments" value="8" icon={CalendarCheck2} color="blue" />
-      <StatCard title="Total Consultations" value="142" icon={Users} color="emerald" />
-      <StatCard title="Average Rating" value="4.9/5" icon={Activity} color="amber" />
-      <div className="md:col-span-3 h-64 bg-white rounded-[32px] border border-slate-100 flex items-center justify-center text-slate-400 font-medium italic shadow-sm">
-        Doctor Schedule Timeline Coming Soon...
+      <StatCard title="Today's Appointments" value={String(todaysCount)} icon={CalendarCheck2} color="blue" />
+      <StatCard title="Completed Consultations" value={String(completedCount)} icon={Users} color="emerald" />
+      <StatCard title="Total Bookings" value={String(appointments.length)} icon={Activity} color="amber" />
+      <div className="md:col-span-3 bg-white rounded-[32px] border border-slate-100 p-6 shadow-sm">
+        <h3 className="font-bold text-slate-800 mb-4">Upcoming appointments</h3>
+        {appointments.length === 0 ? (
+          <p className="text-slate-400">No appointments booked yet.</p>
+        ) : (
+          <div className="space-y-3">
+            {appointments.slice(0, 5).map((item) => (
+              <div key={item._id} className="flex justify-between text-sm border-b border-slate-50 pb-2">
+                <span className="font-semibold text-slate-800">{item.patientName}</span>
+                <span className="text-slate-500">{item.timeSlot} · {item.status}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 function PatientView() {
+  const [nextAppointment, setNextAppointment] = useState(null);
+
+  useEffect(() => {
+    fetch("/api/appointments")
+      .then((res) => res.json())
+      .then((data) => {
+        const upcoming = (data.appointments || []).find((item) => item.status !== "cancelled" && item.status !== "completed");
+        setNextAppointment(upcoming || null);
+      })
+      .catch(() => setNextAppointment(null));
+  }, []);
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <Card className="border-none shadow-xl shadow-slate-100 rounded-[32px] bg-gradient-to-br from-slate-900 to-slate-800 text-white overflow-hidden group">
@@ -381,19 +426,21 @@ function PatientView() {
           <div className="flex items-center gap-4 bg-white/10 p-4 rounded-2xl backdrop-blur-md mb-6">
             <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center text-[#7BA1C7] font-bold">D</div>
             <div>
-              <p className="font-bold">Dr. Sarah Connor</p>
-              <p className="text-sm text-blue-100">Tomorrow at 10:30 AM</p>
+              <p className="font-bold">{nextAppointment?.doctorName || "No upcoming visit"}</p>
+              <p className="text-sm text-blue-100">
+                {nextAppointment ? `${nextAppointment.timeSlot}` : "Book a doctor to get started"}
+              </p>
             </div>
           </div>
-          <Button variant="outline" className="w-full bg-white/10 border-white/20 text-white hover:bg-white hover:text-slate-900 rounded-xl h-12 font-bold transition-all">
-            Join Meeting
+          <Button variant="outline" className="w-full bg-white/10 border-white/20 text-white hover:bg-white hover:text-slate-900 rounded-xl h-12 font-bold transition-all" onClick={() => window.location.href = "/dashboard/appointment"}>
+            View bookings
           </Button>
         </CardContent>
       </Card>
 
       <div className="space-y-6">
-        <StatCard title="Active Prescriptions" value="3" icon={Activity} color="emerald" />
-        <StatCard title="Medical Reports" value="12" icon={BarChart3} color="amber" />
+        <StatCard title="Active Prescriptions" value="0" icon={Activity} color="emerald" />
+        <StatCard title="Medical Reports" value="0" icon={BarChart3} color="amber" />
       </div>
     </div>
   );
@@ -462,13 +509,6 @@ function LabTenStatCard({ title, value, type, percentage }) {
     </Card>
   );
 }
-
-// Data mocks for new UI components
-const mockAppointments = [
-  { doctor: { name: "Dr. Tomás Rivera", role: "Dentist", img: "https://i.pravatar.cc/100?img=11" }, time: "10:00 AM", date: "Jul 2, 2025", patient: { name: "John Smith", age: "28", img: "https://i.pravatar.cc/100?img=12" }, treatment: "Dental Cleaning", payment: "Pending", status: "In progress" },
-  { doctor: { name: "Dr. Lisa Ray", role: "Orthodontist", img: "https://i.pravatar.cc/100?img=5" }, time: "11:30 AM", date: "Jul 3, 2025", patient: { name: "Maya Patel", age: "34", img: "https://i.pravatar.cc/100?img=9" }, treatment: "Braces Checkup", payment: "Paid", status: "Completed" },
-  { doctor: { name: "Dr. Ahmed Khan", role: "Hygienist", img: "https://i.pravatar.cc/100?img=15" }, time: "2:15 PM", date: "Jul 4, 2025", patient: { name: "Carlos Reyes", age: "30", img: "https://i.pravatar.cc/100?img=3" }, treatment: "Teeth Whitening", payment: "Unpaid", status: "Cancelled" }
-];
 
 const mockReviews = [
   { name: "Emily R.", date: "Jul 2, 2025", rating: "4.9", img: "https://i.pravatar.cc/100?img=1", text: "Amazing experience! The doctor was friendly and explained everything clearly. No waiting time." },

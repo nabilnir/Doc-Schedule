@@ -1,62 +1,48 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import User from "@/models/User";
-import nodemailer from "nodemailer";
+import { sendEmail } from "@/lib/mail";
 
 export async function POST(request) {
     try {
         const { email } = await request.json();
+        if (!email) {
+            return NextResponse.json({ error: "Email is required." }, { status: 400 });
+        }
+
         await connectDB();
 
         const user = await User.findOne({ email: email.toLowerCase() });
 
         if (!user) {
-            // We return 200 even if user not found for security (preventing email enumeration)
-            // But for development/debugging, we might want to know.
             return NextResponse.json({ message: "If an account exists with this email, a reset code has been sent." }, { status: 200 });
         }
 
-        // 1. Generate Reset OTP
         const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
-        const expires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes from now
+        const expires = new Date(Date.now() + 10 * 60 * 1000);
 
-        // 2. Save to User - use findOneAndUpdate to bypass pre-save hook (password never touched)
         await User.findOneAndUpdate(
             { email: email.toLowerCase() },
             { $set: { resetOtp: otpCode, resetOtpExpires: expires } }
         );
 
-        // 3. Log to terminal (Fallback for dev)
-        console.log("-----------------------------------------");
-        console.log(`PASSWORD RESET OTP FOR ${email}: ${otpCode}`);
-        console.log("-----------------------------------------");
+        const emailResult = await sendEmail(
+            email.toLowerCase(),
+            "Password Reset Code",
+            `<p>Your password reset code is: <b>${otpCode}</b>. It expires in 10 minutes.</p>`
+        );
 
-        // 4. Send Email
-        try {
-            const transporter = nodemailer.createTransport({
-                host: "smtp.gmail.com",
-                port: 465,
-                secure: true,
-                auth: {
-                    user: process.env.EMAIL_USER,
-                    pass: process.env.EMAIL_PASS,
-                },
-            });
-
-            await transporter.sendMail({
-                from: `"DocSchedule" <${process.env.EMAIL_USER}>`,
-                to: email.toLowerCase(),
-                subject: "Password Reset Code",
-                html: `<p>Your password reset code is: <b>${otpCode}</b>. It expires in 10 minutes.</p>`
-            });
-        } catch (emailErr) {
-            console.error("Nodemailer Error (Reset Password):", emailErr.message);
+        if (!emailResult.sent && process.env.NODE_ENV !== "production") {
+            console.info(`Password reset OTP for ${email.toLowerCase()}: ${otpCode}`);
         }
 
-        return NextResponse.json({ message: "Reset code sent" }, { status: 200 });
-
+        return NextResponse.json({
+            message: emailResult.sent
+                ? "Reset code sent"
+                : "If an account exists with this email, a reset code has been generated. Email delivery is not configured.",
+        }, { status: 200 });
     } catch (err) {
-        console.error("Forgot Password Error:", err);
-        return NextResponse.json({ error: "Server error" }, { status: 500 });
+        console.error("Forgot Password Error:", err.message);
+        return NextResponse.json({ error: "Unable to process the reset request." }, { status: 500 });
     }
 }

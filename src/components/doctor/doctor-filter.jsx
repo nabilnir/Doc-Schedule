@@ -41,11 +41,15 @@ export default function DoctorFilter() {
 
     // debounce effect manually or just push
     const delayDebounceFn = setTimeout(() => {
-      router.push(`/all-doctors?${params.toString()}`); // Path-ti check kore niben (/doctors na ki /all-doctors)
+      const next = params.toString();
+      const current = searchParams.toString();
+      if (next !== current) {
+        router.push(`/all-doctors${next ? `?${next}` : ""}`);
+      }
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [search, category, router]);
+  }, [search, category, router, searchParams]);
 
   return (
     <div className="flex flex-col md:flex-row gap-4 mb-8">

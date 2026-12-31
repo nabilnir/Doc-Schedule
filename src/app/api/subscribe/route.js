@@ -1,36 +1,39 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import connectDB from "@/lib/mongodb";
 import User from "@/models/User";
 
 export async function POST(req) {
   try {
-    // 1. Check Database Connection
-    await connectDB();
-
-    // 2. Parse the Request Body
-    const body = await req.json();
-    const { userId, planType } = body;
-
-    // 3. Validate Data
-    if (!userId || !planType) {
-      return NextResponse.json({ success: false, error: "Missing Data" }, { status: 400 });
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ success: false, error: "Please login first!" }, { status: 401 });
     }
 
-    // 4. Update Mongoose
+    await connectDB();
+
+    const body = await req.json();
+    const { planType } = body;
+    const allowedPlans = ["free", "monthly", "yearly"];
+
+    if (!planType || !allowedPlans.includes(planType)) {
+      return NextResponse.json({ success: false, error: "Invalid plan." }, { status: 400 });
+    }
+
     const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      { planType: planType, planStartDate: new Date() },
-      { new: true } // returns the updated document
+      session.user.id,
+      { planType, planStartDate: new Date() },
+      { new: true }
     );
 
     if (!updatedUser) {
       return NextResponse.json({ success: false, error: "User not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, user: updatedUser });
+    return NextResponse.json({ success: true, user: { planType: updatedUser.planType } });
   } catch (error) {
-    // Check your terminal/console for this output!
-    console.error("API ROUTE ERROR:", error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    console.error("API ROUTE ERROR:", error.message);
+    return NextResponse.json({ success: false, error: "Unable to update subscription." }, { status: 500 });
   }
 }

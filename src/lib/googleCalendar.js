@@ -1,7 +1,7 @@
 import { google } from 'googleapis';
 
 /**
- * @param {string} accessToken - নাঈম ভাই (Auth) থেকে প্রাপ্ত টোকেন
+ * @param {string} accessToken - OAuth access token for the calendar owner
  * @returns Google Calendar Instance
  */
 export const getCalendarClient = (accessToken) => {

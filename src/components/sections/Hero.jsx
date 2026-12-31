@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 /**
  * Hero Section for DocSchedule
@@ -33,18 +34,18 @@ const Hero = () => {
 
                 {/* Primary CTA */}
                 <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto px-6 sm:px-0">
-                    <a
+                    <Link
                         href="/register"
                         className="btn-primary flex items-center justify-center px-8 md:px-10 py-[12px] md:py-[14px] bg-black text-white rounded-full text-base md:text-lg font-medium hover:scale-[1.02] transition-transform duration-300 shadow-lg"
                     >
                         Start for free
-                    </a>
-                    <a
-                        href="#demo"
+                    </Link>
+                    <Link
+                        href="/all-doctors"
                         className="btn-secondary flex items-center justify-center px-8 md:px-10 py-[12px] md:py-[14px] bg-white text-black border border-[#E5E5E5] rounded-full text-base md:text-lg font-medium hover:bg-[#F5F5F7] transition-colors duration-300"
                     >
                         View Demo
-                    </a>
+                    </Link>
                 </div>
             </div>
 

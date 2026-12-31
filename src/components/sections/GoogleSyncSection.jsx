@@ -16,7 +16,7 @@ const GoogleSyncSection = () => {
                         Syncs with <span className="text-[#7BA1C7]">Google Calendar</span>.
                     </h2>
                     <p className="text-base md:text-[20px] text-white/60 max-w-[800px]">
-                        Once a booking is confirmed, it's automatically added to your existing calendar. No scheduling conflicts, ever.
+                        Once a booking is confirmed, it&apos;s automatically added to your existing calendar. No scheduling conflicts, ever.
                     </p>
                 </div>
 
@@ -53,7 +53,8 @@ const GoogleSyncSection = () => {
 
                         {/* Decorative Icons */}
                         <div className="flex absolute top-20 -left-6 md:-left-20 w-12 h-12 md:w-16 md:h-16 bg-white rounded-xl md:rounded-2xl shadow-2xl items-center justify-center transform -rotate-12 z-20">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Google_Calendar_icon_%282020%29.svg" className="w-8 h-8 md:w-10 md:h-10" />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Google_Calendar_icon_%282020%29.svg" alt="Google Calendar" className="w-8 h-8 md:w-10 md:h-10" />
                         </div>
                         <div className="flex absolute bottom-40 -right-6 md:-right-20 w-12 h-12 md:w-16 md:h-16 bg-white rounded-xl md:rounded-2xl shadow-2xl items-center justify-center transform rotate-12 z-20">
                             <Smartphone className="w-8 h-8 md:w-10 md:h-10 text-gray-800" />

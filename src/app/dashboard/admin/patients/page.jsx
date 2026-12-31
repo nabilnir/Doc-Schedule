@@ -1,13 +1,43 @@
 "use client";
-import UnderDevelopment from "@/components/UnderDevelopment";
-import { Users } from "lucide-react";
+
+import { useEffect, useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function PatientsDashboard() {
-    return (
-        <UnderDevelopment
-            title="Patients Management"
-            description="Efficiently track and manage your patient registry. This comprehensive system is coming soon."
-            icon={Users}
-        />
-    );
+  const [users, setUsers] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const load = async () => {
+      const res = await fetch("/api/admin/users?role=patient");
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Unable to load patients.");
+        return;
+      }
+      setUsers(data.users || []);
+    };
+    load();
+  }, []);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-slate-900">Patients</h1>
+        <p className="text-slate-500 mt-1">Patient accounts registered on DocSchedule.</p>
+      </div>
+      {error && <p className="text-red-500">{error}</p>}
+      <div className="space-y-3">
+        {users.map((user) => (
+          <Card key={user._id} className="rounded-[24px] border-slate-100">
+            <CardContent className="p-5">
+              <p className="font-bold text-slate-900">{user.fullName}</p>
+              <p className="text-sm text-slate-500">{user.email} · {user.isVerified ? "Verified" : "Unverified"}</p>
+            </CardContent>
+          </Card>
+        ))}
+        {users.length === 0 && !error && <p className="text-slate-500">No patients yet.</p>}
+      </div>
+    </div>
+  );
 }

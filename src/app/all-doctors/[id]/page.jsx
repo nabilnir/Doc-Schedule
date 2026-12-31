@@ -3,26 +3,31 @@ import Doctor from "@/models/Doctor";
 import { notFound } from "next/navigation";
 import BookingSystem from "@/components/appointment/booking-system";
 import Image from "next/image";
+import mongoose from "mongoose";
+import { getSafeImageSrc } from "@/lib/images";
 
 export default async function DoctorDetails({ params }) {
   await connectDB();
   const { id } = await params;
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return notFound();
+  }
+
   const rawDoctor = await Doctor.findById(id).lean();
 
   if (!rawDoctor) return notFound();
 
-  // Serialization for Client Component
   const doctor = JSON.parse(JSON.stringify(rawDoctor));
 
   return (
-    <div className="max-w-5xl mx-auto mt-10 p-6 md:p-12">
+    <div className="max-w-5xl mx-auto pt-28 p-6 md:p-12">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* Left: Basic Info */}
         <div className="md:col-span-1 bg-slate-50 p-6 rounded-2xl border">
           <div className="w-32 h-32 bg-slate-100 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl font-bold text-[#7BA1C7] relative overflow-hidden ring-4 ring-slate-50">
             {doctor.image ? (
               <Image
-                src={doctor.image}
+                src={getSafeImageSrc(doctor.image)}
                 alt={doctor.name}
                 fill
                 className="object-cover object-top"
@@ -46,7 +51,6 @@ export default async function DoctorDetails({ params }) {
           </div>
         </div>
 
-        {/* Right: Info & Interactive Booking */}
         <div className="md:col-span-2 space-y-8">
           <section>
             <h3 className="text-xl font-bold border-b pb-2">
@@ -68,7 +72,6 @@ export default async function DoctorDetails({ params }) {
             </div>
           </section>
 
-          {/* Booking Component Integration */}
           <section className="bg-white p-6 rounded-2xl border shadow-sm">
             <h3 className="text-xl font-bold mb-4">Book Your Appointment</h3>
             <BookingSystem doctor={doctor} />

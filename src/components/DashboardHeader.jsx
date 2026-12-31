@@ -21,23 +21,10 @@ import {
 } from "@/components/ui/sheet";
 import * as Tooltip from "@radix-ui/react-tooltip"; // If needed, but let's stick to Sheet
 
-export default function DashboardHeader({ SidebarContent }) {
+export default function DashboardHeader({ sidebar }) {
   const { data: session } = useSession();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
-
-  // Notification list and count fetching function
-  const fetchNotifications = async () => {
-    try {
-      const res = await fetch("/api/notifications/list");
-      const data = await res.json();
-      setNotifications(data);
-      const unread = data.filter((n) => !n.isRead).length;
-      setUnreadCount(unread);
-    } catch (err) {
-      console.error("Failed to fetch notifications");
-    }
-  };
 
   // Mark as Read function
   const handleMarkAsRead = async () => {
@@ -57,9 +44,29 @@ export default function DashboardHeader({ SidebarContent }) {
   };
 
   useEffect(() => {
-    fetchNotifications();
-    const interval = setInterval(fetchNotifications, 30000);
-    return () => clearInterval(interval);
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const res = await fetch("/api/notifications/list");
+        const data = await res.json();
+        if (cancelled) return;
+        const list = Array.isArray(data) ? data : [];
+        setNotifications(list);
+        setUnreadCount(list.filter((n) => !n.isRead).length);
+      } catch (err) {
+        if (!cancelled) {
+          console.error("Failed to fetch notifications");
+        }
+      }
+    };
+
+    load();
+    const interval = setInterval(load, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, []);
 
   return (
@@ -75,7 +82,7 @@ export default function DashboardHeader({ SidebarContent }) {
           </SheetTrigger>
           <SheetContent side="left" className="p-0 w-72 bg-white border-r">
             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-            <SidebarContent />
+            {sidebar}
           </SheetContent>
         </Sheet>
 

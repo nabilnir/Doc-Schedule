@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import Link from 'next/link';
 
 const Footer = () => {
     return (
@@ -24,9 +25,9 @@ const Footer = () => {
                     <div className="md:col-span-2 space-y-6">
                         <h5 className="font-bold uppercase tracking-widest text-xs text-white/40">Product</h5>
                         <ul className="space-y-4">
-                            <li><a href="#" className="text-white/80 hover:text-[#7BA1C7] transition-colors">Features</a></li>
-                            <li><a href="#" className="text-white/80 hover:text-[#7BA1C7] transition-colors">Pricing</a></li>
-                            <li><a href="#" className="text-white/80 hover:text-[#7BA1C7] transition-colors">Integrations</a></li>
+                            <li><Link href="/#booking-page" className="text-white/80 hover:text-[#7BA1C7] transition-colors">Features</Link></li>
+                            <li><Link href="/pricing" className="text-white/80 hover:text-[#7BA1C7] transition-colors">Pricing</Link></li>
+                            <li><Link href="/all-doctors" className="text-white/80 hover:text-[#7BA1C7] transition-colors">Find doctors</Link></li>
                         </ul>
                     </div>
 
@@ -43,12 +44,12 @@ const Footer = () => {
                     <div className="md:col-span-4 bg-[#1A1A1A] p-8 md:p-10 rounded-[30px] md:rounded-[40px] border border-white/5 space-y-6">
                         <h5 className="text-xl md:text-2xl font-bold">Ready to digitize your practice?</h5>
                         <p className="text-white/60 text-sm md:text-base">Join 500+ professionals using DocSchedule today.</p>
-                        <a
+                        <Link
                             href="/register"
                             className="flex items-center justify-center w-full py-4 bg-[#7BA1C7] text-black rounded-full font-bold hover:scale-[1.02] transition-transform"
                         >
                             Sign up for free
-                        </a>
+                        </Link>
                     </div>
                 </div>
 

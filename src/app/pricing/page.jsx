@@ -23,13 +23,14 @@ export default function Pricing() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId: userId,
           planType: planType
         }),
       })
       const data = await response.json()
       if (data.success) {
         alert(`Successfully subscribed to the ${planType} plan!`)
+      } else {
+        alert(data.error || "Unable to update subscription.")
       }
     } catch (error) {
       console.error("Subscription error:", error)

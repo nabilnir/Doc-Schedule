@@ -1,6 +1,5 @@
 import connectDB from "@/lib/mongodb";
 import Doctor from "@/models/Doctor";
-import mongoose from "mongoose";
 import {
   Card,
   CardContent,
@@ -11,8 +10,9 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import DoctorFilter from "@/components/doctor/doctor-filter";
 import Image from "next/image";
-// Import the new component we'll create below
 import PaginationControls from "@/components/doctor/pagination-controls";
+import { Suspense } from "react";
+import { getSafeImageSrc } from "@/lib/images";
 
 export default async function AllDoctorPage({ searchParams }) {
   try {
@@ -22,21 +22,18 @@ export default async function AllDoctorPage({ searchParams }) {
     const search = params?.search || "";
     const category = params?.category || "";
 
-    // --- PAGINATION SETTINGS ---
     const page = Number(params?.page) || 1;
-    const limit = 8; // Number of doctors per page
+    const limit = 8;
     const skip = (page - 1) * limit;
 
-    // Query Building
     let query = {};
     if (search.trim() !== "") {
       query.name = { $regex: search, $options: "i" };
     }
     if (category && category !== "all" && category.trim() !== "") {
-      query.specialty = category;
+      query.specialty = { $regex: `^${category}$`, $options: "i" };
     }
 
-    // Parallel execution for better performance
     const [rawDoctors, totalDoctors] = await Promise.all([
       Doctor.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
       Doctor.countDocuments(query)
@@ -51,7 +48,9 @@ export default async function AllDoctorPage({ searchParams }) {
           Meet Our Doctors
         </h1>
 
-        <DoctorFilter />
+        <Suspense fallback={<div className="mb-8 h-12 rounded bg-slate-50" />}>
+          <DoctorFilter />
+        </Suspense>
 
         {doctors && doctors.length > 0 ? (
           <>
@@ -64,8 +63,8 @@ export default async function AllDoctorPage({ searchParams }) {
                   <CardHeader className="p-0 border-b-0 space-y-0">
                     <div className="h-52 w-full relative rounded-t-xl overflow-hidden">
                       <Image
-                        src={doc.image || "https://img.freepik.com/free-vector/doctor-character-background_1270-84.jpg"}
-                        alt="Doctor Illustration"
+                        src={getSafeImageSrc(doc.image)}
+                        alt={doc.name || "Doctor"}
                         fill
                         className="object-cover object-top"
                       />
@@ -95,11 +94,14 @@ export default async function AllDoctorPage({ searchParams }) {
               ))}
             </div>
 
-            {/* Pagination Controls */}
-            <PaginationControls
-              currentPage={page}
-              totalPages={totalPages}
-            />
+            <div className="mt-8">
+              <Suspense fallback={null}>
+                <PaginationControls
+                  currentPage={page}
+                  totalPages={totalPages}
+                />
+              </Suspense>
+            </div>
           </>
         ) : (
           <div className="text-center py-20 bg-gray-50 rounded-lg border-2 border-dashed">
@@ -114,10 +116,13 @@ export default async function AllDoctorPage({ searchParams }) {
       </div>
     );
   } catch (error) {
-    console.error("Fetch Error:", error);
+    if (error?.digest === "DYNAMIC_SERVER_USAGE") {
+      throw error;
+    }
+    console.error("Fetch Error:", error.message);
     return (
       <div className="text-center py-20 text-red-500">
-        Error connecting to database.
+        Unable to load doctors. Check the database connection and try again.
       </div>
     );
   }
