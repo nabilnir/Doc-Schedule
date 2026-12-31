@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { User, Phone, Mail, Lock, ChevronRight, Stethoscope, UserCircle, Loader2, KeyRound, Eye, EyeOff } from 'lucide-react';
+import Logo from '@/components/Logo';
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -154,9 +155,8 @@ export default function RegisterPage() {
 
             {/* Logo */}
             <div className="mb-4 flex items-center gap-2">
-                <Link href="/" className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-lg text-[#0F766E] font-bold text-lg">D</div>
-                    <span className="text-2xl font-bold text-foreground tracking-tight">DocSchedule</span>
+                <Link href="/" className="flex items-center" aria-label="DocSchedule home">
+                    <Logo className="h-10 w-auto" />
                 </Link>
             </div>
 

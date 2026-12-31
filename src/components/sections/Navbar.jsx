@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import Logo from "@/components/Logo";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -53,13 +54,8 @@ const Navbar = () => {
     <nav className="fixed top-0 left-0 right-0 z-[1000] w-full border-b border-border bg-white/90 backdrop-blur-[10px]">
       <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between px-5 md:px-8">
         <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2 rounded-lg focus-visible:outline-none">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
-              <span className="font-heading text-lg font-bold">D</span>
-            </div>
-            <span className="font-heading text-lg font-semibold tracking-tight text-foreground">
-              DocSchedule
-            </span>
+          <Link href="/" className="flex items-center rounded-lg focus-visible:outline-none" aria-label="DocSchedule home">
+            <Logo className="h-9 w-auto" />
           </Link>
 
           <div className="hidden items-center gap-6 lg:flex">

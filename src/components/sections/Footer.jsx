@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 
 const Footer = () => {
   return (
@@ -9,12 +10,9 @@ const Footer = () => {
       <div className="container mx-auto max-w-[1200px] px-6 md:px-8">
         <div className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-4">
-            <div className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
-                <span className="font-heading text-xl font-bold text-white">D</span>
-              </div>
-              <span className="font-heading text-xl font-semibold tracking-tight">DocSchedule</span>
-            </div>
+            <Link href="/" className="inline-flex items-center" aria-label="DocSchedule home">
+              <Logo className="h-10 w-auto" />
+            </Link>
             <p className="max-w-[320px] text-muted-foreground">
               Find a doctor you trust and book a time that works, with clear fees and calm scheduling.
             </p>

@@ -20,8 +20,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
+  metadataBase: new URL(process.env.NEXTAUTH_URL || "https://doc-schedule.vercel.app"),
   title: "DocSchedule – Find the right doctor. Book a time that works.",
   description: "Find trusted doctors, compare fees, and book a clinic visit in a few calm steps.",
+  applicationName: "DocSchedule",
+  icons: {
+    icon: [
+      { url: "/brand/logo-mark.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    title: "DocSchedule – Find the right doctor. Book a time that works.",
+    description: "Find trusted doctors, compare fees, and book a clinic visit in a few calm steps.",
+    siteName: "DocSchedule",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }) {

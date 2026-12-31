@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import DashboardHeader from "@/components/DashboardHeader";
+import Logo from "@/components/Logo";
 
 function getNavItems(role) {
   switch (role) {
@@ -44,12 +45,13 @@ function getNavItems(role) {
 function SidebarContent({ collapsed = false, navItems, pathname }) {
   return (
     <div className="flex flex-col h-full py-6">
-      <Link href="/">
-        <div className={cn("px-6 mb-10 flex items-center gap-3", collapsed ? "justify-center" : "")}>
-          <div className="min-w-[40px] h-10 bg-[#0F766E] rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-100 font-bold text-xl transition-all duration-300">
-            D
-          </div>
-          {!collapsed && <span className="font-bold text-2xl tracking-tight text-foreground">DocSchedule</span>}
+      <Link href="/" aria-label="DocSchedule home">
+        <div className={cn("px-6 mb-10 flex items-center", collapsed ? "justify-center px-2" : "")}>
+          {collapsed ? (
+            <Logo variant="mark" className="h-10 w-10" />
+          ) : (
+            <Logo className="h-9 w-auto" />
+          )}
         </div>
       </Link>
 
