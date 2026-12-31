@@ -18,10 +18,10 @@ const SmartSlotBento = () => {
             <div className="container mx-auto max-w-[1440px] px-6 md:px-8">
                 {/* Section Heading */}
                 <div className="flex flex-col items-center mb-10 md:mb-[60px]">
-                    <h2 className="text-3xl sm:text-4xl md:text-[56px] font-semibold tracking-[-0.02em] leading-[1.2] text-[#1A1A1A] text-center mb-6">
-                        Intelligent <span className="text-[#7BA1C7]">Slot Generation</span>
+                    <h2 className="text-3xl sm:text-4xl md:text-[56px] font-semibold tracking-[-0.02em] leading-[1.2] text-[#17312F] text-center mb-6">
+                        Intelligent <span className="text-[#0F766E]">Slot Generation</span>
                     </h2>
-                    <p className="text-base md:text-[20px] text-[#666666] text-center max-w-[600px]">
+                    <p className="text-base md:text-[20px] text-[#4C635F] text-center max-w-[600px]">
                         Automatically create available time slots based on your working hours and preferences.
                     </p>
                 </div>
@@ -30,13 +30,13 @@ const SmartSlotBento = () => {
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 min-h-auto md:h-[700px]">
 
                     {/* Bento Card 1: Slot Engine */}
-                    <div className="md:col-span-8 bento-card bg-[#F5F5F7] p-6 md:p-10 flex flex-col relative group overflow-hidden">
+                    <div className="md:col-span-8 bento-card bg-[#F5F9F8] p-6 md:p-10 flex flex-col relative group overflow-hidden">
                         <div className="mb-6 relative z-10">
-                            <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-[#E5E5E5] mb-4">
-                                <Clock className="w-4 h-4 text-[#7BA1C7]" strokeWidth={2.5} />
-                                <span className="text-[13px] font-medium text-[#1A1A1A]">Scheduling Engine</span>
+                            <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-[#DCE8E5] mb-4">
+                                <Clock className="w-4 h-4 text-[#0F766E]" strokeWidth={2.5} />
+                                <span className="text-[13px] font-medium text-[#17312F]">Scheduling Engine</span>
                             </div>
-                            <h3 className="text-2xl md:text-[32px] font-semibold leading-[1.3] text-[#1A1A1A] max-w-[400px]">
+                            <h3 className="text-2xl md:text-[32px] font-semibold leading-[1.3] text-[#17312F] max-w-[400px]">
                                 Smart Slot Generation based on your availability
                             </h3>
                         </div>
@@ -48,35 +48,35 @@ const SmartSlotBento = () => {
                                     <div
                                         key={i}
                                         className={`p-4 md:p-6 rounded-2xl border transition-all duration-500 flex flex-col items-center gap-2 ${activeSlots[i]
-                                            ? "bg-white border-[#7BA1C7] shadow-lg md:scale-105"
+                                            ? "bg-white border-[#0F766E] shadow-lg md:scale-105"
                                             : "bg-gray-100 border-transparent opacity-50"
                                             }`}
                                     >
-                                        <span className={`text-xs md:text-sm font-bold ${activeSlots[i] ? "text-[#7BA1C7]" : "text-gray-400"}`}>
+                                        <span className={`text-xs md:text-sm font-bold ${activeSlots[i] ? "text-[#0F766E]" : "text-gray-400"}`}>
                                             {time}
                                         </span>
-                                        {activeSlots[i] && <CheckCircle2 className="w-4 h-4 text-[#7BA1C7]" />}
+                                        {activeSlots[i] && <CheckCircle2 className="w-4 h-4 text-[#0F766E]" />}
                                     </div>
                                 ))}
                             </div>
                         </div>
 
                         <div className="mt-6 md:mt-auto relative z-10">
-                            <p className="text-[#666666] mb-6 max-w-[300px] text-sm md:text-base">Define your hours, we handle the rest with conflict checking.</p>
-                            <a href="#" className="inline-flex items-center text-sm md:text-[15px] font-medium text-[#1A1A1A] hover:opacity-70 transition-opacity bg-white px-6 py-3 rounded-full shadow-sm">
+                            <p className="text-[#4C635F] mb-6 max-w-[300px] text-sm md:text-base">Define your hours, we handle the rest with conflict checking.</p>
+                            <a href="#" className="inline-flex items-center text-sm md:text-[15px] font-medium text-[#17312F] hover:opacity-70 transition-opacity bg-white px-6 py-3 rounded-full shadow-sm">
                                 How it works <ChevronRight className="ml-1 w-4 h-4" />
                             </a>
                         </div>
 
                         {/* Background Decoration */}
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-[#7BA1C7]/10 to-transparent rounded-bl-[100px] -z-0"></div>
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-[#0F766E]/10 to-transparent rounded-bl-[100px] -z-0"></div>
                     </div>
 
                     {/* Bento Card 2: Public Profile */}
-                    <div className="md:col-span-4 bento-card bg-black text-white p-6 md:p-10 flex flex-col relative overflow-hidden group">
+                    <div className="md:col-span-4 bento-card bg-primary text-white p-6 md:p-10 flex flex-col relative overflow-hidden group">
                         <div className="mb-6 relative z-10">
                             <div className="inline-flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full border border-white/10 mb-4">
-                                <Calendar className="w-4 h-4 text-[#7BA1C7]" strokeWidth={2.5} />
+                                <Calendar className="w-4 h-4 text-white" strokeWidth={1.75} />
                                 <span className="text-[15px] font-medium text-white">Public Profile</span>
                             </div>
                             <h3 className="text-2xl md:text-[28px] font-semibold leading-[1.3] text-white">
@@ -88,7 +88,7 @@ const SmartSlotBento = () => {
                         <div className="flex-grow flex items-center justify-center">
                             <div className="w-full bg-white/5 rounded-2xl p-6 border border-white/10 backdrop-blur-sm group-hover:scale-110 transition-transform duration-500">
                                 <div className="flex items-center gap-4 mb-4">
-                                    <div className="w-12 h-12 bg-[#7BA1C7] rounded-full"></div>
+                                    <div className="w-12 h-12 bg-[#0F766E] rounded-full"></div>
                                     <div className="space-y-2">
                                         <div className="w-24 h-3 bg-white/20 rounded-full"></div>
                                         <div className="w-16 h-2 bg-white/10 rounded-full"></div>
@@ -106,7 +106,7 @@ const SmartSlotBento = () => {
                         </div>
 
                         {/* Background Decoration */}
-                        <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-[#7BA1C7]/20 rounded-full blur-3xl"></div>
+                        <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-[#0F766E]/20 rounded-full blur-3xl"></div>
                     </div>
 
                 </div>

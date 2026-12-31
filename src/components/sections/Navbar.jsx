@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { ChevronDown, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
+import { ChevronDown, Menu, X, LogOut, LayoutDashboard, CalendarCheck2 } from "lucide-react";
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import gsap from "gsap";
@@ -13,207 +13,179 @@ const Navbar = () => {
   const isLoggedIn = status === "authenticated";
   const [isFeaturesOpen, setIsFeaturesOpen] = React.useState(false);
 
-  // Animation Refs
   const mobileDrawerRef = useRef(null);
   const mobileFeaturesRef = useRef(null);
 
-  // 1. MAIN DRAWER ANIMATION
-  // This handles the sliding menu background and staggering the links
   useGSAP(() => {
     if (isOpen) {
-      // Background entry
       gsap.fromTo(
         mobileDrawerRef.current,
-        { y: -20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }
+        { y: -12, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.24, ease: "power2.out" }
       );
-      // Staggered list items entry
       gsap.fromTo(
         ".menu-item-stagger",
-        { y: 15, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.08, ease: "power2.out", delay: 0.1 }
+        { y: 10, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.22, stagger: 0.05, ease: "power2.out", delay: 0.04 }
       );
     }
   }, [isOpen]);
 
-  // 2. FEATURES ACCORDION ANIMATION
-  // This handles the inner dropdown within the mobile menu
   useGSAP(() => {
     if (isFeaturesOpen) {
       gsap.to(mobileFeaturesRef.current, {
         height: "auto",
         opacity: 1,
-        duration: 0.4,
+        duration: 0.24,
         ease: "power2.out",
       });
-      gsap.fromTo(
-        ".mobile-feature-item",
-        { x: -10, opacity: 0 },
-        { x: 0, opacity: 1, duration: 0.3, stagger: 0.05, delay: 0.1 }
-      );
     } else {
       gsap.to(mobileFeaturesRef.current, {
         height: 0,
         opacity: 0,
-        duration: 0.3,
+        duration: 0.2,
         ease: "power2.in",
       });
     }
   }, { scope: mobileFeaturesRef, dependencies: [isFeaturesOpen] });
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-[1000] w-full border-b border-gray-100 bg-white/80 backdrop-blur-[10px] transition-all duration-300">
-      <div className="mx-auto flex h-[80px] max-w-[1440px] items-center justify-between px-6 md:px-[60px]">
-        {/* Left Side: Logo and Navigation Links */}
-        <div className="flex items-center gap-10">
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-xl">D</span>
-              </div>
-              <span className="text-xl font-bold tracking-tight text-[#1A1A1A]">
-                DocSchedule
-              </span>
+    <nav className="fixed top-0 left-0 right-0 z-[1000] w-full border-b border-border bg-white/90 backdrop-blur-[10px]">
+      <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between px-5 md:px-8">
+        <div className="flex items-center gap-8">
+          <Link href="/" className="flex items-center gap-2 rounded-lg focus-visible:outline-none">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
+              <span className="font-heading text-lg font-bold">D</span>
             </div>
+            <span className="font-heading text-lg font-semibold tracking-tight text-foreground">
+              DocSchedule
+            </span>
           </Link>
 
-          {/* Desktop Nav Items */}
-          <div className="hidden items-center gap-8 lg:flex">
+          <div className="hidden items-center gap-6 lg:flex">
+            <Link href="/all-doctors" className="text-[15px] font-medium text-foreground transition-colors duration-200 hover:text-primary">
+              Find doctors
+            </Link>
             <div className="group relative">
-              <button className="flex items-center gap-1 text-[15px] font-medium text-[#1A1A1A] transition-colors hover:text-[#666666]">
+              <button className="flex min-h-11 items-center gap-1 text-[15px] font-medium text-foreground transition-colors duration-200 hover:text-primary">
                 Features
                 <ChevronDown className="h-4 w-4 transition-transform duration-200 group-hover:rotate-180" />
               </button>
 
-              <div className="invisible absolute left-0 top-full z-50 mt-3 w-72 rounded-xl border border-gray-100 bg-white p-4 shadow-lg opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
+              <div className="invisible absolute left-0 top-full z-50 mt-2 w-72 rounded-xl border border-border bg-card p-4 opacity-0 shadow-[var(--shadow-soft)] transition-all duration-200 group-hover:visible group-hover:opacity-100">
                 <div className="mb-4">
-                  <p className="mb-2 text-xs font-semibold uppercase text-gray-400">For Doctors</p>
-                  <a href="#slot-generation" className="block rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">Intelligent Slot Generation</a>
-                  <a href="#calendar" className="block rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">Calendar & Video Consultation</a>
-                  <a href="#intake-forms" className="block rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">Patient Intake Form</a>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">For Doctors</p>
+                  <Link href="/#slot-generation" className="block rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">Intelligent Slot Generation</Link>
+                  <Link href="/#calendar" className="block rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">Calendar & Video Consultation</Link>
+                  <Link href="/#intake-forms" className="block rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">Patient Intake Form</Link>
                 </div>
                 <div className="mb-4">
-                  <p className="mb-2 text-xs font-semibold uppercase text-gray-400">For Patients</p>
-                  <a href="#booking-page" className="block rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">Easy Appointment Booking</a>
-                  <a href="#reports" className="block rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">Reports & Email Reminders</a>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">For Patients</p>
+                  <Link href="/#booking-page" className="block rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">Easy Appointment Booking</Link>
+                  <Link href="/#reports" className="block rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">Reports & Email Reminders</Link>
                 </div>
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase text-gray-400">Platform</p>
-                  <a href="#payments" className="block rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">Payments & Automation</a>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Platform</p>
+                  <Link href="/#payments" className="block rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">Payments & Automation</Link>
                 </div>
               </div>
             </div>
 
-            <Link href="/pricing" className="text-[15px] font-medium text-[#1A1A1A] transition-colors hover:text-[#666666]">Pricing</Link>
-            <Link href="/all-doctors" className="text-[15px] font-medium text-[#1A1A1A] transition-colors hover:text-[#666666]">For Doctors</Link>
+            <Link href="/pricing" className="text-[15px] font-medium text-foreground transition-colors duration-200 hover:text-primary">Pricing</Link>
+            <Link href="/pricing" className="text-[15px] font-medium text-muted-foreground transition-colors duration-200 hover:text-primary">For doctors</Link>
           </div>
         </div>
 
-        {/* Desktop Auth Actions */}
-        <div className="hidden lg:flex items-center gap-4">
+        <div className="hidden items-center gap-3 lg:flex">
           {isLoggedIn ? (
             <>
-              <Link href="/dashboard" className="flex items-center gap-2 px-4 py-2 text-[15px] font-medium text-[#1A1A1A] transition-colors hover:text-[#666666]">
-                <LayoutDashboard className="w-4 h-4" /> Dashboard
+              <Link href="/dashboard" className="flex min-h-11 items-center gap-2 px-3 text-[15px] font-medium text-foreground transition-colors duration-200 hover:text-primary">
+                <LayoutDashboard className="h-4 w-4" /> Dashboard
               </Link>
-              <button onClick={() => signOut({ callbackUrl: "/" })} className="flex items-center gap-2 h-[44px] px-6 rounded-full bg-black text-[15px] font-medium text-white shadow-lg transition-all duration-300 hover:bg-red-600">
-                <LogOut className="w-4 h-4" /> Logout
+              <button onClick={() => signOut({ callbackUrl: "/" })} className="flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-[15px] font-semibold text-foreground transition-all duration-200 hover:-translate-y-px hover:bg-secondary">
+                <LogOut className="h-4 w-4" /> Logout
               </button>
             </>
           ) : (
             <>
-              <a href="/login" className="px-4 py-2 text-[15px] font-medium text-[#1A1A1A] transition-colors hover:text-[#666666]">Login</a>
-              <a href="/register" className="flex h-[44px] items-center justify-center rounded-full bg-black px-6 text-[15px] font-medium text-white shadow-lg transition-all duration-300 hover:bg-[#333333]">Sign up</a>
+              <Link href="/login" className="flex min-h-11 items-center px-3 text-[15px] font-medium text-foreground transition-colors duration-200 hover:text-primary">Login</Link>
+              <Link href="/all-doctors" className="flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-[15px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-primary-hover hover:shadow-[var(--shadow-soft)]">
+                <CalendarCheck2 className="h-4 w-4" /> Book a visit
+              </Link>
             </>
           )}
         </div>
 
-        {/* Mobile Menu Button */}
-        <button className="lg:hidden p-2 text-[#1A1A1A] hover:bg-gray-50 rounded-lg transition-colors" onClick={() => setIsOpen(!isOpen)}>
-          {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        <button
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors duration-200 hover:bg-secondary lg:hidden"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-label={isOpen ? "Close menu" : "Open menu"}
+        >
+          {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 
-      {/* Mobile Menu Drawer */}
       {isOpen && (
-        <div 
+        <div
           ref={mobileDrawerRef}
-          className="lg:hidden absolute top-[80px] left-0 right-0 bg-white border-b border-gray-100 shadow-2xl"
+          className="absolute top-[72px] left-0 right-0 border-b border-border bg-card shadow-[var(--shadow-soft)] lg:hidden"
         >
-          <div className="flex flex-col p-6 gap-6 max-h-[85vh] overflow-y-auto">
-            
-            {/* STAGGERED ITEM 1: Features */}
+          <div className="flex max-h-[85vh] flex-col gap-4 overflow-y-auto p-5">
+            <Link href="/all-doctors" onClick={() => setIsOpen(false)} className="menu-item-stagger text-base font-semibold text-foreground">
+              Find doctors
+            </Link>
+
             <div className="menu-item-stagger">
               <button
                 onClick={() => setIsFeaturesOpen(!isFeaturesOpen)}
-                className="flex w-full items-center justify-between py-2 text-lg font-bold text-[#1A1A1A] active:opacity-60 transition-opacity"
+                className="flex w-full items-center justify-between py-2 text-base font-semibold text-foreground"
               >
                 Features
-                <ChevronDown className={`h-5 w-5 transition-transform duration-300 ${isFeaturesOpen ? "rotate-180 text-blue-600" : ""}`} />
+                <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${isFeaturesOpen ? "rotate-180 text-primary" : ""}`} />
               </button>
 
-              <div ref={mobileFeaturesRef} className="overflow-hidden opacity-0 h-0">
-                <div className="mt-4 space-y-6 border-l-2 border-gray-100 ml-1 pl-4 mb-2">
-                  <div className="mobile-feature-item">
-                    <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-blue-500">For Doctors</p>
-                    <div className="space-y-4 flex flex-col">
-                        <a href="#slot-generation" onClick={() => setIsOpen(false)} className="text-[15px] text-gray-600 font-medium active:text-black">Intelligent Slot Generation</a>
-                        <a href="#calendar" onClick={() => setIsOpen(false)} className="text-[15px] text-gray-600 font-medium active:text-black">Calendar & Video Consultation</a>
-                        <a href="#intake-forms" onClick={() => setIsOpen(false)} className="text-[15px] text-gray-600 font-medium active:text-black">Patient Intake Form</a>
-                    </div>
-                  </div>
-
-                  <div className="mobile-feature-item">
-                    <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-green-500">For Patients</p>
-                    <div className="space-y-4 flex flex-col">
-                        <a href="#booking-page" onClick={() => setIsOpen(false)} className="text-[15px] text-gray-600 font-medium active:text-black">Easy Appointment Booking</a>
-                        <a href="#reports" onClick={() => setIsOpen(false)} className="text-[15px] text-gray-600 font-medium active:text-black">Reports & Email Reminders</a>
-                    </div>
-                  </div>
-
-                  <div className="mobile-feature-item">
-                    <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-purple-500">Platform</p>
-                    <a href="#payments" onClick={() => setIsOpen(false)} className="block text-[15px] text-gray-600 font-medium active:text-black">Payments & Automation</a>
-                  </div>
+              <div ref={mobileFeaturesRef} className="h-0 overflow-hidden opacity-0">
+                <div className="mb-2 ml-1 mt-3 space-y-4 border-l-2 border-border pl-4">
+                  <Link href="/#slot-generation" onClick={() => setIsOpen(false)} className="block text-[15px] text-muted-foreground">Intelligent Slot Generation</Link>
+                  <Link href="/#booking-page" onClick={() => setIsOpen(false)} className="block text-[15px] text-muted-foreground">Easy Appointment Booking</Link>
+                  <Link href="/#payments" onClick={() => setIsOpen(false)} className="block text-[15px] text-muted-foreground">Payments & Automation</Link>
                 </div>
               </div>
             </div>
 
-            {/* STAGGERED ITEM 2 & 3: Other Links */}
-            <Link href="/pricing" onClick={() => setIsOpen(false)} className="menu-item-stagger text-lg font-bold text-[#1A1A1A]">
+            <Link href="/pricing" onClick={() => setIsOpen(false)} className="menu-item-stagger text-base font-semibold text-foreground">
               Pricing
             </Link>
-            <Link href="/all-doctors" onClick={() => setIsOpen(false)} className="menu-item-stagger text-lg font-bold text-[#1A1A1A]">
-              For Doctors
+            <Link href="/pricing" onClick={() => setIsOpen(false)} className="menu-item-stagger text-base font-semibold text-muted-foreground">
+              For doctors
             </Link>
-            
-            <div className="menu-item-stagger h-px bg-gray-100 w-full my-1" />
-            
-            {/* STAGGERED ITEM 4: Auth Actions */}
-            <div className="menu-item-stagger flex flex-col gap-4 pb-2">
+
+            <div className="menu-item-stagger my-1 h-px w-full bg-border" />
+
+            <div className="menu-item-stagger flex flex-col gap-3 pb-2">
               {isLoggedIn ? (
                 <>
-                  <Link href="/dashboard" onClick={() => setIsOpen(false)} className="flex items-center gap-2 text-lg font-semibold text-[#1A1A1A]">
-                    <LayoutDashboard className="w-5 h-5" /> Dashboard
+                  <Link href="/dashboard" onClick={() => setIsOpen(false)} className="flex items-center gap-2 text-base font-semibold text-foreground">
+                    <LayoutDashboard className="h-5 w-5" /> Dashboard
                   </Link>
-                  <button 
-                    onClick={() => { setIsOpen(false); signOut({ callbackUrl: "/" }); }} 
-                    className="flex items-center justify-center gap-2 bg-red-50 text-red-600 py-4 rounded-2xl font-bold active:scale-[0.97] transition-transform"
+                  <button
+                    onClick={() => { setIsOpen(false); signOut({ callbackUrl: "/" }); }}
+                    className="flex h-12 items-center justify-center gap-2 rounded-lg bg-secondary text-foreground"
                   >
-                    <LogOut className="w-5 h-5" /> Logout
+                    <LogOut className="h-5 w-5" /> Logout
                   </button>
                 </>
               ) : (
                 <>
-                  <Link href="/login" onClick={() => setIsOpen(false)} className="text-lg font-semibold text-[#1A1A1A] py-2">
+                  <Link href="/login" onClick={() => setIsOpen(false)} className="py-2 text-base font-semibold text-foreground">
                     Login
                   </Link>
-                  <Link 
-                    href="/register" 
-                    onClick={() => setIsOpen(false)} 
-                    className="bg-black text-white text-center py-4 rounded-2xl font-bold shadow-lg active:scale-[0.97] transition-transform"
+                  <Link
+                    href="/all-doctors"
+                    onClick={() => setIsOpen(false)}
+                    className="flex h-12 items-center justify-center rounded-lg bg-primary text-center font-semibold text-white"
                   >
-                    Sign up
+                    Book a visit
                   </Link>
                 </>
               )}

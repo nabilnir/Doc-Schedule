@@ -46,10 +46,10 @@ function SidebarContent({ collapsed = false, navItems, pathname }) {
     <div className="flex flex-col h-full py-6">
       <Link href="/">
         <div className={cn("px-6 mb-10 flex items-center gap-3", collapsed ? "justify-center" : "")}>
-          <div className="min-w-[40px] h-10 bg-[#7BA1C7] rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-100 font-bold text-xl transition-all duration-300">
+          <div className="min-w-[40px] h-10 bg-[#0F766E] rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-100 font-bold text-xl transition-all duration-300">
             D
           </div>
-          {!collapsed && <span className="font-bold text-2xl tracking-tight text-slate-800">DocSchedule</span>}
+          {!collapsed && <span className="font-bold text-2xl tracking-tight text-foreground">DocSchedule</span>}
         </div>
       </Link>
 
@@ -63,24 +63,24 @@ function SidebarContent({ collapsed = false, navItems, pathname }) {
               className={cn(
                 "group flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200",
                 isActive
-                  ? "bg-slate-900 text-white shadow-lg shadow-slate-200"
-                  : "text-slate-500 hover:bg-slate-50 hover:text-[#7BA1C7]",
+                  ? "bg-secondary text-primary"
+                  : "text-muted-foreground hover:bg-secondary hover:text-primary",
                 collapsed && "justify-center px-0 w-12 mx-auto"
               )}
             >
-              <item.icon className={cn("w-5 h-5 shrink-0", isActive ? "text-white" : "text-slate-400 group-hover:text-[#7BA1C7]")} />
+              <item.icon className={cn("w-5 h-5 shrink-0", isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary")} />
               {!collapsed && <span className="ml-3 font-semibold">{item.label}</span>}
             </Link>
           );
         })}
       </nav>
 
-      <div className="px-4 mt-auto border-t border-slate-100 pt-6">
+      <div className="px-4 mt-auto border-t border-border pt-6">
         <Button
           variant="ghost"
           onClick={() => signOut({ callbackUrl: "/" })}
           className={cn(
-            "w-full justify-start gap-3 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-xl h-12",
+            "w-full justify-start gap-3 text-muted-foreground hover:text-red-600 hover:bg-red-50 rounded-xl h-12",
             collapsed && "justify-center px-0"
           )}
         >
@@ -107,16 +107,16 @@ export default function DashboardLayout({ children }) {
   }, [status, router]);
 
   return (
-    <div className="flex h-screen bg-[#F8FAFC]">
+    <div className="flex h-screen bg-background">
       <aside className={cn(
         "relative border-r bg-white hidden lg:flex flex-col transition-all duration-300 shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-20",
         isCollapsed ? "w-20" : "w-72"
       )}>
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="absolute -right-3 top-10 bg-white border border-slate-100 shadow-md rounded-full p-1 z-50 hover:bg-slate-50 hover:scale-110 transition-transform"
+          className="absolute -right-3 top-10 bg-white border border-border shadow-md rounded-full p-1 z-50 hover:bg-muted hover:scale-110 transition-transform"
         >
-          {isCollapsed ? <Menu className="w-3 h-3 text-[#7BA1C7]" /> : <ChevronLeft className="w-3 h-3 text-[#7BA1C7]" />}
+          {isCollapsed ? <Menu className="w-3 h-3 text-[#0F766E]" /> : <ChevronLeft className="w-3 h-3 text-[#0F766E]" />}
         </button>
         <SidebarContent collapsed={isCollapsed} navItems={navItems} pathname={pathname} />
       </aside>

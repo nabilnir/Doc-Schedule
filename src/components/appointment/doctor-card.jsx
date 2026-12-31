@@ -12,7 +12,7 @@ export default function DoctorCard({ doctor }) {
   if (!doctor) return null;
 
   return (
-    <div className="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden mb-6 transition-all duration-300">
+    <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden mb-6 transition-all duration-300">
       <div className="p-8 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-4 w-full">
           <Image
@@ -23,7 +23,7 @@ export default function DoctorCard({ doctor }) {
             alt={doctor.name}
           />
           <div>
-            <h3 className="font-bold text-2xl text-slate-800">{doctor.name}</h3>
+            <h3 className="font-bold text-2xl text-foreground">{doctor.name}</h3>
             <p className="text-sm text-muted-foreground">{doctor.designation} • {doctor.specialty}</p>
           </div>
         </div>
@@ -36,7 +36,7 @@ export default function DoctorCard({ doctor }) {
 
           <Button
             onClick={() => setIsExpanded(!isExpanded)}
-            className={cn("rounded-full px-8 h-12 font-bold cursor-pointer", isExpanded ? "bg-slate-100 text-slate-600" : "bg-[#7BA1C7] text-white")}
+            className={cn("rounded-full px-8 h-12 font-bold cursor-pointer", isExpanded ? "bg-slate-100 text-slate-600" : "bg-[#0F766E] text-white")}
           >
             {isExpanded ? "Close" : "Book Now"}
           </Button>

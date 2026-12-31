@@ -14,7 +14,7 @@ export const MainConditionalLayout = ({children}) => {
     const isDashboard = pathname.startsWith("/dashboard")
 
   return (
-    <div>
+    <div className="min-h-screen bg-background text-foreground">
         <AuthProvider>
             {!isDashboard && <Navbar/>}
             {children}

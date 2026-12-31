@@ -21,62 +21,79 @@ export default async function DoctorDetails({ params }) {
   const doctor = JSON.parse(JSON.stringify(rawDoctor));
 
   return (
-    <div className="max-w-5xl mx-auto pt-28 p-6 md:p-12">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-1 bg-slate-50 p-6 rounded-2xl border">
-          <div className="w-32 h-32 bg-slate-100 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl font-bold text-[#7BA1C7] relative overflow-hidden ring-4 ring-slate-50">
-            {doctor.image ? (
-              <Image
-                src={getSafeImageSrc(doctor.image)}
-                alt={doctor.name}
-                fill
-                className="object-cover object-top"
-              />
-            ) : (
-              doctor.name.charAt(0)
-            )}
-          </div>
-          <h2 className="text-2xl font-bold text-center text-slate-900">{doctor.name}</h2>
-          <p className="text-center text-[#7BA1C7] font-medium">{doctor.specialty}</p>
-          <div className="mt-6 space-y-3 text-sm">
-            <p>
-              <strong>Email:</strong> {doctor.email}
-            </p>
-            <p>
-              <strong>Phone:</strong> {doctor.phone}
-            </p>
-            <p>
-              <strong>Fee:</strong> ৳ {doctor.fee}
-            </p>
-          </div>
-        </div>
-
-        <div className="md:col-span-2 space-y-8">
-          <section>
-            <h3 className="text-xl font-bold border-b pb-2">
-              Professional Info
-            </h3>
-            <div className="mt-4 grid grid-cols-1 gap-2 text-slate-600">
-              <p>
-                <strong>Designation:</strong> {doctor.designation}
-              </p>
-              <p>
-                <strong>Education:</strong> {doctor.education}
-              </p>
-              <p>
-                <strong>Current Hospital:</strong> {doctor.hospital}
-              </p>
-              <p>
-                <strong>Experience:</strong> {doctor.experience}
-              </p>
+    <div className="mx-auto max-w-6xl px-5 pb-28 pt-28 md:px-6 md:pb-16">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="space-y-6">
+          <section className="rounded-2xl border border-border bg-card p-6">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <div className="relative h-28 w-28 overflow-hidden rounded-2xl bg-muted">
+                {doctor.image ? (
+                  <Image
+                    src={getSafeImageSrc(doctor.image)}
+                    alt={doctor.name}
+                    fill
+                    className="object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full items-center justify-center font-heading text-3xl font-semibold text-primary">
+                    {doctor.name.charAt(0)}
+                  </div>
+                )}
+              </div>
+              <div>
+                <h1 className="mb-1 text-[clamp(28px,4vw,40px)]">{doctor.name}</h1>
+                <p className="font-medium text-primary">{doctor.specialty}</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {[doctor.designation, doctor.hospital, doctor.experience].filter(Boolean).join(" · ")}
+                </p>
+              </div>
             </div>
           </section>
 
-          <section className="bg-white p-6 rounded-2xl border shadow-sm">
-            <h3 className="text-xl font-bold mb-4">Book Your Appointment</h3>
-            <BookingSystem doctor={doctor} />
+          <section className="rounded-2xl border border-border bg-card p-6">
+            <h2 className="mb-4 font-heading text-2xl font-semibold">Professional info</h2>
+            <dl className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
+              <div>
+                <dt className="font-medium text-foreground">Designation</dt>
+                <dd>{doctor.designation || "—"}</dd>
+              </div>
+              <div>
+                <dt className="font-medium text-foreground">Education</dt>
+                <dd>{doctor.education || "—"}</dd>
+              </div>
+              <div>
+                <dt className="font-medium text-foreground">Hospital</dt>
+                <dd>{doctor.hospital || "—"}</dd>
+              </div>
+              <div>
+                <dt className="font-medium text-foreground">Experience</dt>
+                <dd>{doctor.experience || "—"}</dd>
+              </div>
+              <div>
+                <dt className="font-medium text-foreground">Email</dt>
+                <dd>{doctor.email || "—"}</dd>
+              </div>
+              <div>
+                <dt className="font-medium text-foreground">Phone</dt>
+                <dd>{doctor.phone || "—"}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="rounded-2xl border border-border bg-card p-6">
+            <h2 className="mb-2 font-heading text-2xl font-semibold">Consultation fee</h2>
+            <p className="font-heading text-3xl font-semibold tabular">৳ {doctor.fee}</p>
+            <p className="mt-1 text-sm text-muted-foreground">Shown before you confirm the appointment.</p>
           </section>
         </div>
+
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <section className="rounded-2xl border border-border bg-card p-5 md:p-6">
+            <h2 className="mb-1 font-heading text-2xl font-semibold">Book a visit</h2>
+            <p className="mb-4 text-sm text-muted-foreground">Clinic time (Asia/Dhaka)</p>
+            <BookingSystem doctor={doctor} />
+          </section>
+        </aside>
       </div>
     </div>
   );

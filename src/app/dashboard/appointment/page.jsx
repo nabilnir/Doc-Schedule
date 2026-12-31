@@ -5,6 +5,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { PageSkeleton } from "@/components/Skeleton";
 
 export default function Page() {
   const [appointments, setAppointments] = useState([]);
@@ -57,15 +58,15 @@ export default function Page() {
   };
 
   if (loading) {
-    return <div className="py-20 text-center text-slate-500">Loading bookings...</div>;
+    return <PageSkeleton />;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">My Bookings</h1>
-          <p className="text-slate-500 mt-1">Track upcoming visits, payments, and cancellations.</p>
+          <h1 className="text-3xl font-bold text-foreground">My Bookings</h1>
+          <p className="text-muted-foreground mt-1">Track upcoming visits, payments, and cancellations.</p>
         </div>
         <Link href="/all-doctors">
           <Button className="rounded-2xl">Find a doctor</Button>
@@ -75,22 +76,22 @@ export default function Page() {
       {error && <p className="text-red-500">{error}</p>}
 
       {appointments.length === 0 ? (
-        <Card className="rounded-[32px] border-slate-100">
-          <CardContent className="p-10 text-center text-slate-500">
+        <Card className="rounded-2xl border-border">
+          <CardContent className="p-10 text-center text-muted-foreground">
             You have no appointments yet.
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-4">
           {appointments.map((appointment) => (
-            <Card key={appointment._id} className="rounded-[28px] border-slate-100">
+            <Card key={appointment._id} className="rounded-2xl border-border">
               <CardContent className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900">{appointment.doctorName}</h2>
-                  <p className="text-sm text-slate-500">
+                  <h2 className="text-xl font-bold text-foreground">{appointment.doctorName}</h2>
+                  <p className="text-sm text-muted-foreground">
                     {appointment.appointmentDate ? format(new Date(appointment.appointmentDate), "PPP") : "Date TBD"} at {appointment.timeSlot}
                   </p>
-                  <p className="text-sm text-slate-500 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     Status: {appointment.status} · Payment: {appointment.paymentStatus || "unpaid"}
                   </p>
                 </div>

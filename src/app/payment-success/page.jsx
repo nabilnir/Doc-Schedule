@@ -7,9 +7,9 @@ export default async function PaymentSuccessPage({ searchParams }) {
 
   return (
     <div className="min-h-screen pt-32 px-6 flex items-center justify-center">
-      <div className="max-w-lg w-full bg-white border border-slate-100 rounded-[32px] p-10 text-center shadow-xl">
-        <h1 className="text-3xl font-bold text-slate-900 mb-3">Payment received</h1>
-        <p className="text-slate-500 mb-8">
+      <div className="max-w-lg w-full bg-white border border-border rounded-2xl p-10 text-center shadow-xl">
+        <h1 className="text-3xl font-bold text-foreground mb-3">Payment received</h1>
+        <p className="text-muted-foreground mb-8">
           Your appointment payment was submitted. If Stripe is configured, the booking will be marked as paid after the webhook confirms it.
         </p>
         {appointmentId && (

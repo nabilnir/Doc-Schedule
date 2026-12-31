@@ -87,7 +87,7 @@ export default function DashboardHeader({ sidebar }) {
         </Sheet>
 
         {/* Brand for mobile */}
-        <div className="sm:hidden font-bold text-xl tracking-tight text-slate-800">
+        <div className="sm:hidden font-bold text-xl tracking-tight text-foreground">
           DocSchedule
         </div>
       </div>
@@ -97,7 +97,7 @@ export default function DashboardHeader({ sidebar }) {
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
         <Input
           placeholder="Search..."
-          className="pl-12 bg-slate-100/50 border-none rounded-2xl h-11 focus-visible:ring-[#7BA1C7]"
+          className="pl-12 bg-slate-100/50 border-none rounded-2xl h-11 focus-visible:ring-[#0F766E]"
         />
       </div>
 
@@ -107,7 +107,7 @@ export default function DashboardHeader({ sidebar }) {
           <Button
             variant="outline"
             size="icon"
-            className="rounded-full h-10 w-10 border-slate-200 hover:bg-slate-50 transition-all"
+            className="rounded-full h-10 w-10 border-slate-200 hover:bg-muted transition-all"
           >
             <Home className="w-5 h-5 text-slate-600" />
           </Button>
@@ -119,11 +119,11 @@ export default function DashboardHeader({ sidebar }) {
             <Button
               variant="outline"
               size="icon"
-              className="relative rounded-full h-10 w-10 border-slate-200 hover:bg-slate-50 transition-all"
+              className="relative rounded-full h-10 w-10 border-slate-200 hover:bg-muted transition-all"
             >
               <Bell className="w-5 h-5 text-slate-600" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#7BA1C7] text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center ring-2 ring-white animate-pulse">
+                <span className="absolute -top-1 -right-1 bg-[#0F766E] text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center ring-2 ring-white animate-pulse">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
@@ -131,13 +131,13 @@ export default function DashboardHeader({ sidebar }) {
           </PopoverTrigger>
 
           <PopoverContent
-            className="w-80 p-0 rounded-3xl shadow-2xl border-slate-100 overflow-hidden"
+            className="w-80 p-0 rounded-3xl shadow-2xl border-border overflow-hidden"
             align="end"
           >
             <div className="p-5 bg-white border-b flex justify-between items-center">
-              <h3 className="font-bold text-slate-800">Notifications</h3>
+              <h3 className="font-bold text-foreground">Notifications</h3>
               {unreadCount > 0 && (
-                <span className="text-[10px] bg-slate-100 text-[#7BA1C7] px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[10px] bg-slate-100 text-[#0F766E] px-2 py-0.5 rounded-full font-bold">
                   {unreadCount} New
                 </span>
               )}
@@ -156,15 +156,15 @@ export default function DashboardHeader({ sidebar }) {
                     return (
                       <div
                         key={notif._id}
-                        className={`p-4 border-b last:border-0 hover:bg-slate-50 transition-colors ${!notif.isRead ? "bg-blue-50/40" : ""
+                        className={`p-4 border-b last:border-0 hover:bg-muted transition-colors ${!notif.isRead ? "bg-blue-50/40" : ""
                           }`}
                       >
                         <div className="flex justify-between items-start mb-1.5">
-                          <p className="text-[10px] font-black uppercase tracking-wider text-[#7BA1C7]">
+                          <p className="text-[10px] font-black uppercase tracking-wider text-[#0F766E]">
                             Appointment Alert
                           </p>
                           {!notif.isRead && (
-                            <div className="h-2 w-2 bg-[#7BA1C7] rounded-full"></div>
+                            <div className="h-2 w-2 bg-[#0F766E] rounded-full"></div>
                           )}
                         </div>
 
@@ -176,7 +176,7 @@ export default function DashboardHeader({ sidebar }) {
                           </div>
 
                           {/* Appointment time */}
-                          <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
                             <Clock className="h-3.5 w-3.5 text-slate-400" />
                             <span>{appointmentTime}</span>
                           </div>
@@ -198,12 +198,12 @@ export default function DashboardHeader({ sidebar }) {
               )}
             </ScrollArea>
 
-            <div className="p-3 bg-slate-50/50 border-t">
+            <div className="p-3 bg-muted/50 border-t">
               <Button
                 variant="ghost"
                 disabled={unreadCount === 0}
                 onClick={handleMarkAsRead}
-                className="text-xs font-bold text-[#7BA1C7] hover:bg-slate-100 hover:text-slate-900 w-full rounded-xl transition-all"
+                className="text-xs font-bold text-[#0F766E] hover:bg-slate-100 hover:text-foreground w-full rounded-xl transition-all"
               >
                 Mark all as read
               </Button>
@@ -214,16 +214,16 @@ export default function DashboardHeader({ sidebar }) {
         {/* User Profile Section */}
         <div className="flex items-center gap-3 pl-3 lg:pl-6 border-l shrink-0">
           <div className="text-right hidden sm:block">
-            <p className="text-sm font-bold text-slate-800">
+            <p className="text-sm font-bold text-foreground">
               {session?.user?.name || "Guest User"}
             </p>
-            <p className="text-[10px] font-medium text-[#7BA1C7] uppercase">
+            <p className="text-[10px] font-medium text-[#0F766E] uppercase">
               {session?.user?.role || "Member"}
             </p>
           </div>
           <Avatar className="h-9 w-9 border shadow-sm ring-2 ring-white">
             <AvatarImage src={session?.user?.image} alt={session?.user?.name} />
-            <AvatarFallback className="bg-[#7BA1C7] text-white font-bold text-xs">
+            <AvatarFallback className="bg-[#0F766E] text-white font-bold text-xs">
               {session?.user?.name
                 ?.split(" ")
                 .map((n) => n[0])

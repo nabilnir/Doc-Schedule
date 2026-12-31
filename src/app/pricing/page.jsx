@@ -38,9 +38,9 @@ export default function Pricing() {
   }
 
   return (
-    <section className="py-20 px-4 bg-slate-50/50 min-h-screen pt-31">
+    <section className="py-20 px-4 bg-muted/50 min-h-screen pt-31">
       <div className="max-w-5xl mx-auto text-center mb-12">
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4 text-slate-900">
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4 text-foreground">
           Membership Pricing for Doctors
         </h2>
         <p className="text-muted-foreground text-lg mb-8">
@@ -48,7 +48,7 @@ export default function Pricing() {
         </p>
 
         <div className="flex items-center justify-center gap-4 mb-10">
-          <Label htmlFor="duration" className={!isYearly ? "font-bold text-slate-900" : "text-muted-foreground"}>
+          <Label htmlFor="duration" className={!isYearly ? "font-bold text-foreground" : "text-muted-foreground"}>
             Monthly
           </Label>
           <Switch
@@ -56,7 +56,7 @@ export default function Pricing() {
             checked={isYearly}
             onCheckedChange={setIsYearly}
           />
-          <Label htmlFor="duration" className={isYearly ? "font-bold text-slate-900" : "text-muted-foreground"}>
+          <Label htmlFor="duration" className={isYearly ? "font-bold text-foreground" : "text-muted-foreground"}>
             Yearly <Badge variant="secondary" className="ml-1 bg-green-100 text-green-700 hover:bg-green-100">Save 20%</Badge>
           </Label>
         </div>
@@ -71,11 +71,11 @@ export default function Pricing() {
             <CardDescription>Perfect for short-term clinical needs</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="text-5xl font-bold text-slate-900">
+            <div className="text-5xl font-bold text-foreground">
               $50<span className="text-lg font-normal text-muted-foreground">/mo</span>
             </div>
             <ul className="space-y-3 text-sm text-slate-600">
-              <li className="flex items-center gap-2 font-semibold text-[#7BA1C7]">
+              <li className="flex items-center gap-2 font-semibold text-[#0F766E]">
                 <Check className="h-5 w-5" /> 5% Discount on All Bookings
               </li>
               <li className="flex items-center gap-2">
@@ -111,11 +111,11 @@ export default function Pricing() {
             <CardDescription>Maximum savings for busy practices</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="text-5xl font-bold text-slate-900">
+            <div className="text-5xl font-bold text-foreground">
               $480<span className="text-lg font-normal text-muted-foreground">/yr</span>
             </div>
             <ul className="space-y-3 text-sm text-slate-600">
-              <li className="flex items-center gap-2 font-bold text-[#7BA1C7]">
+              <li className="flex items-center gap-2 font-bold text-[#0F766E]">
                 <Check className="h-5 w-5" /> 10% Discount on All Bookings
               </li>
               <li className="flex items-center gap-2 font-semibold">
